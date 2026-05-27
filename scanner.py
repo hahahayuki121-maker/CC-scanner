@@ -59,13 +59,15 @@ ACCOUNT_BAL   = int(os.environ.get("ACCOUNT_BAL", "25000"))
 
 TICKERS = {
     "🇺🇸": ["NVDA","AVGO","ANET","VRT","VST","TSLA","AMD","AMZN",
-             "AAPL","META","MSFT","GOOGL","PLTR","QQQ"],
+             "AAPL","META","MSFT","GOOGL","PLTR","QQQ","QCOM"],
     "🛡️": ["PANW","FTNT","CRWD"],
-    "⚛️": ["SMR","OKLO","NNE"],
+    "⚛️": ["SMR","OKLO","NNE","FCEL"],
     "🚀": ["CRCL","COIN","MSTR","MARA","CLSK","HOOD","SOFI",
-            "APLD","IONQ","RGTI","NVTS","AAOI","RCAT","ONDS",
-            "AXTI","AEHR","ACMR","KTOS","SERV","CRDO","ALAB","INTC","ASX"],
-    "🇹🇼": ["2330.TW","00631L.TW","3324.TW","3017.TW","2308.TW","3711.TW"],
+            "APLD","IONQ","RGTI","NVTS","AAOI","ONDS","PL",
+            "AXTI","AEHR","ACMR","KTOS","SERV","CRDO","ALAB",
+            "INTC","ASX","OUST","VUZI","ARM","SMTC","AMBA","CORZ","DRAM"],
+    "🇹🇼": ["2330.TW","00631L.TW","3324.TW","3017.TW","2308.TW","3305.TW",
+            "6658.TW","6263.TW","3711.TW","3481.TW","8069.TW","00981A.TW","6117.TW"],
     "₿":   [("BTC-USD","BTC/USDT"),("ETH-BTC","ETH/BTC")],
 }
 VOLATILE_TAGS = {"🚀", "⚛️"}
