@@ -412,45 +412,107 @@ def is_toxic_premarket_time():
 # ── Telegram ──────────────────────────────────────────────────────────────────
 
 def send_tg(msg):
-    if not TG_TOKEN or not TG_CHAT_ID: print(msg); return False
-    try:
-        r = requests.post(
-            f"https://api.telegram.org/bot{TG_TOKEN}/sendMessage",
-            data={"chat_id": TG_CHAT_ID, "text": msg, "parse_mode": "Markdown"},
-            timeout=10
-        )
-        return r.json().get("ok", False)
-    except: return False
+    token = TG_TOKEN.strip()
+    chat_id = TG_CHAT_ID.strip()
 
-def L(v): return "✅" if v else "❌"
+    if not token or not chat_id:
+        print("[TG ERROR] 缺少 Token 或 Chat ID")
+        return False
 
-def grade(score, total):
-    p = score / total
-    if p >= 0.85: return "🏆 S級"
-    if p >= 0.70: return "🥇 A級"
-    return None
+    msg = str(msg).strip()
+    if not msg:
+        print("[TG ERROR] 訊息內容為空")
+        return False
 
-def fmt_msg(tag, emoji, signal, sym, g, price, chg, vr, rsi, smc, lbl, advice,
-            lights="", extra="", source="", shares=0, stop=0, earn_warn=""):
-    trend    = "📈" if chg >= 0 else "📉"
-    src      = f" · 來源:`{'IEX即時' if source=='alpaca' else 'yf延遲'}`" if source else ""
-    strat_key = signal.split()[0] if signal else "DEFAULT"
-    lines = [
-        f"{tag} {emoji} *[{signal}]* `{sym}` {g}{src}{earn_warn}",
-        f"💰 現價:`{price:.2f}` · {trend}:`{chg:+.1f}%`",
-        f"📊 量比:`{vr:.1f}x` · RSI:`{rsi:.0f}` · SMC:`{smc}`"
-    ]
-    if lights: lines.append(f"燈號: {lights}")
-    if extra:  lines.append(extra)
-    if shares > 0:
-        lines.append(
-            f"🛡️ 建議倉位:`{shares}`股 · 止損:`{stop:.2f}` "
-            f"(固定{RISK_BUDGET.get(strat_key, RISK_BUDGET['DEFAULT'])*100:.1f}%風險)"
-        )
-    hint = PORTFOLIO_HINTS.get(sym, "")
-    if hint: lines.append(f"📌 {hint}")
-    lines += [f"🎫 *[{lbl}]*: {advice}", f"⏰ {tw_time()} TWN"]
-    return "\n".join(lines)
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+
+    def post_message(text, markdown=True):
+        payload = {
+            "chat_id": chat_id,
+            "text": text
+        }
+
+        if markdown:
+            payload["parse_mode"] = "Markdown"
+
+        try:
+            response = requests.post(
+                url,
+                json=payload,
+                timeout=(10, 20)
+            )
+
+            try:
+                result = response.json()
+            except ValueError:
+                print(
+                    f"[TG ERROR] HTTP {response.status_code}"
+                    " 非 JSON 回應"
+                )
+                return False, response.status_code, ""
+
+            if not isinstance(result, dict):
+                return False, response.status_code, ""
+
+            if response.ok and result.get("ok") is True:
+                message_id = result.get("result", {}).get("message_id")
+                print(f"[TG OK] 發送成功 ID={message_id}")
+                return True, response.status_code, ""
+
+            desc = str(result.get("description", "Unknown error"))
+            safe_desc = desc.replace(token, "***").replace(chat_id, "***")
+
+            print(
+                f"[TG ERROR] HTTP {response.status_code}: "
+                f"{safe_desc}"
+            )
+            return False, response.status_code, desc.lower()
+
+        except requests.exceptions.RequestException as e:
+            # 不輸出完整 URL，避免 Token 外洩
+            print(f"[TG ERROR] 網路錯誤: {type(e).__name__}")
+            return False, None, ""
+
+    def send_plain_chunks(text):
+        # 長訊息拆分，優先在換行處切割
+        while text:
+            cut = min(len(text), 1800)
+            if cut < len(text):
+                newline = text.rfind("\n", 0, cut)
+                if newline > 0:
+                    cut = newline + 1
+
+            part = text[:cut].strip()
+            text = text[cut:]
+
+            if part:
+                ok, _, _ = post_message(part, markdown=False)
+                if not ok:
+                    return False
+
+        return True
+
+    # 保守處理長訊息
+    if len(msg.encode("utf-16-le")) // 2 > 4000:
+        print("[TG WARN] 長訊息改為分段純文字發送")
+        return send_plain_chunks(msg)
+
+    # 優先保留原版 Markdown
+    ok, status, desc = post_message(msg, markdown=True)
+
+    if ok:
+        return True
+
+    # 只有確認為格式錯誤才降級，避免重複發送
+    if status == 400 and (
+        "parse entities" in desc
+        or "can't find end of" in desc
+        or "message is too long" in desc
+    ):
+        print("[TG WARN] Markdown 失敗，改用純文字")
+        return send_plain_chunks(msg)
+
+    return False
 
 # ── 大盤濾網 ──────────────────────────────────────────────────────────────────
 
