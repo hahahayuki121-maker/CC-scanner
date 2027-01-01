@@ -79,4 +79,34 @@ class ResearchTests(unittest.TestCase):
         b,_=m.regular(raw,ss);d,h=m.features(b);self.assertEqual(len(d),len(ss));self.assertTrue(h.index.is_monotonic_increasing);self.assertTrue(np.isfinite(h.MOM.iloc[-1]));self.assertEqual(m.last_daily(d,d.index[-1]).name,d.index[-2]);self.assertIsInstance(m.candidate_rows({'NVDA':(d,h)}),list)
         flags,gaps,opening=m.guard_flags({s:b for s in m.INDEX},{s:(d,h) for s in m.INDEX});self.assertTrue(flags);self.assertTrue(opening)
 
+class MTFTests(unittest.TestCase):
+    setUp=ResearchTests.setUp
+    run_sim=ResearchTests.run_sim
+    def setup_mtf(self):
+        self.setUp(); d,h=m.features(self.b); return m.mtf_features(self.b,d,h)
+    def test_v03_session_anchored(self):
+        mt=self.setup_mtf(); first=self.ss[0];op=m.CAL.session_open(first);cl=m.CAL.session_close(first)
+        self.assertEqual(list(mt['4H'].index[:2]),[op+pd.Timedelta(hours=4),cl]);self.assertIsNone(m.asof_row(mt['4H'],op+pd.Timedelta(hours=3)))
+        self.assertEqual(mt['D'].index[0],cl);self.assertEqual(mt['15m'].index[0],op+m.MIN15)
+    def test_v03_closed_week(self):
+        mt=self.setup_mtf();self.assertEqual(len(mt['W']),1);end=m.CAL.session_close(self.ss[-1]);self.assertEqual(mt['W'].index[0],end);self.assertIsNone(m.asof_row(mt['W'],end-m.MIN15))
+    def test_v03_matched_t0(self):
+        mt=self.setup_mtf();self.bars['NVDA'].loc[self.t,'High']=107
+        original=self.run_sim()['trades'][0]
+        x=m.matched_exit(original,self.bars['NVDA'],mt,self.dates,'T0_FIXED',5,98,106)
+        self.assertAlmostEqual(x['net_r'],original['net_r']);self.assertEqual(x['reason'],'TARGET')
+    def test_v03_dynamic_target_not_cap(self):
+        mt=self.setup_mtf();self.bars['NVDA'].loc[self.t,'High']=107
+        original=self.run_sim()['trades'][0];x=m.matched_exit(original,self.bars['NVDA'],mt,self.dates,'T3_H4_P1',5,98,106)
+        self.assertNotEqual(x['reason'],'TARGET');self.assertGreater(pd.Timestamp(x['exit_at']),pd.Timestamp(original['exit_at']))
+    def test_v03_missing_bar_unresolved(self):
+        mt=self.setup_mtf();original=self.run_sim()['trades'][0]
+        self.assertIsNone(m.matched_exit(original,self.bars['NVDA'].drop(self.t+m.MIN15),mt,self.dates,'T3_H4_P1',5,98,106))
+    def test_v03_overnight_flip(self):
+        mt=self.setup_mtf();end=m.CAL.session_close(self.ss[0]);nxt=m.CAL.session_open(self.ss[1]);mt['4H'].loc[end,'SAR_FLIP_DOWN']=True
+        self.assertTrue(m.exit_signal('T2_H4_SAR','LONG',mt,nxt,self.t,end-m.MIN15));self.assertFalse(m.exit_signal('T2_H4_SAR','LONG',mt,nxt,self.t,end))
+    def test_v03_no_future_signal(self):
+        mt=self.setup_mtf();end=m.CAL.session_open(self.ss[0])+pd.Timedelta(hours=4);mt['4H'].loc[end,'SAR_FLIP_DOWN']=True
+        self.assertFalse(m.exit_signal('T2_H4_SAR','LONG',mt,end-m.MIN15,self.t));self.assertTrue(m.exit_signal('T2_H4_SAR','LONG',mt,end,self.t,end-m.MIN15))
+
 if __name__=='__main__':unittest.main(verbosity=2)

@@ -323,7 +323,7 @@ def simulate(candidates,bars,frames,dates,delay,protected,bps,flags,gaps,events,
         sign=1 if p['side']=='LONG' else -1; days=max(0,(t-p['entry_at']).total_seconds()/86400)
         fees=(p['entry']+x)*bps/10000+(p['entry']*.03*days/365 if sign==-1 else 0)
         pnl=(sign*(x-p['entry'])-fees)*p['qty']; balance+=pnl;peak=max(peak,balance);dd=max(dd,(peak-balance)/peak)
-        trades.append({'sym':p['sym'],'strategy':p['strategy'],'side':p['side'],'entry_at':str(p['entry_at']),'exit_at':str(t),'entry':p['entry'],'exit':x,'qty':p['qty'],'net_r':pnl/(p['risk']*p['qty']),'pnl':pnl,'reason':reason})
+        trades.append({'sym':p['sym'],'strategy':p['strategy'],'side':p['side'],'entry_at':str(p['entry_at']),'exit_at':str(t),'entry':p['entry'],'exit':x,'qty':p['qty'],'initial_stop':p['stop'],'initial_target':p['target'],'net_r':pnl/(p['risk']*p['qty']),'pnl':pnl,'reason':reason})
     for t,row in timeline.iterrows():
         s=row.session
         # Unknown bar path: do not silently jump over data holes or invent an exit.
@@ -377,13 +377,123 @@ def simulate(candidates,bars,frames,dates,delay,protected,bps,flags,gaps,events,
         rs=[x['net_r'] for x in trades if x['strategy']==kind];by[kind]={'n':len(rs),'mean_r':float(np.mean(rs))}
     return {'n':len(vals),'win_rate':len(wins)/len(vals) if vals else None,'expectancy_r':float(np.mean(vals)) if vals else None,'pf':sum(wins)/(-sum(losses)) if losses else None,'pf_usd':sum(p['pnl'] for p in trades if p['pnl']>0)/(-sum(p['pnl'] for p in trades if p['pnl']<0)) if any(p['pnl']<0 for p in trades) else None,'net_pnl':balance-5000,'realized_drawdown_pct':dd*100,'unresolved':len(active),'halted':halted,'skipped':dict(skipped),'by_strategy':by,'trades':trades}
 
+# v0.3: closed-bar multi-timeframe context and matched-entry exit experiment.
+EXIT_POLICIES=('T0_FIXED','T1_H1_SAR','T2_H4_SAR','T3_H4_P1','T4_VOLUME_H1','T5_MTF_TRAIL')
+
+def mtf_features(b, day, hour):
+    agg={'Open':'first','High':'max','Low':'min','Close':'last','Volume':'sum'}
+    # Session anchored 4h + final partial session bar; never cross overnight.
+    h4=b.assign(bucket=b.slot//16,end=b.index+MIN15).groupby(['session','bucket']).agg({**agg,'end':'last'}).reset_index().set_index('end')
+    h4=indicators(h4)
+    # Only complete exchange-calendar weeks, including shortened holiday weeks.
+    wsrc=day[COLS].copy(); wsrc['session']=day.index.astype(str)
+    wsrc['week']=pd.to_datetime(wsrc.session).dt.to_period('W-FRI')
+    ww=[]
+    for week,g in wsrc.groupby('week'):
+        expected=[str(x.date()) for x in sessions(week.start_time,week.end_time)]
+        if list(g.session)!=expected or not expected:continue
+        r={k: (g[k].iloc[0] if k=='Open' else g[k].iloc[-1] if k=='Close' else g[k].max() if k=='High' else g[k].min() if k=='Low' else g[k].sum()) for k in COLS}
+        r['end']=CAL.session_close(pd.Timestamp(expected[-1]));ww.append(r)
+    w=indicators(pd.DataFrame(ww).set_index('end')) if ww else pd.DataFrame()
+    d=day.copy();d.index=pd.DatetimeIndex([CAL.session_close(pd.Timestamp(x)) for x in day.index])
+    m=b.copy();m.index=m.index+MIN15
+    m=indicators(m)
+    m['RVOL15']=m.Volume/m.groupby('slot').Volume.transform(lambda x:x.shift().rolling(20,min_periods=10).median()).replace(0,np.nan)
+    rng=(m.High-m.Low).replace(0,np.nan)
+    upper=(m.High-m[['Open','Close']].max(axis=1))/rng
+    lower=(m[['Open','Close']].min(axis=1)-m.Low)/rng
+    m['TOP_VOLUME']=(m.RVOL15>=2)&(upper>=.35)&(m.Close<=m.High-.4*rng)&(m.High>=m.High.shift().rolling(20).max())
+    m['BOTTOM_VOLUME']=(m.RVOL15>=2)&(lower>=.35)&(m.Close>=m.Low+.4*rng)&(m.Low<=m.Low.shift().rolling(20).min())
+    # Prior 3 completed bars only; confirmation must break the anomalous bar level.
+    m['TOP_BREAK']=m.Close<m.Low.where(m.TOP_VOLUME).shift().rolling(3,min_periods=1).max()
+    m['BOTTOM_BREAK']=m.Close>m.High.where(m.BOTTOM_VOLUME).shift().rolling(3,min_periods=1).min()
+    return {'W':w,'D':d,'4H':h4,'1H':hour,'15m':m}
+
+def asof_row(frame,t):
+    if frame.empty:return None
+    i=frame.index.searchsorted(t,side='right')-1
+    return frame.iloc[i] if i>=0 else None
+
+def exit_signal(policy,side,mt,t,entry_at,previous_t=None):
+    # t is the decision timestamp (next bar open). Never read that bar OHLC.
+    if t<=entry_at:return False
+    long=side=='LONG'; sign=1 if long else -1
+    h=asof_row(mt['1H'],t); q=asof_row(mt['4H'],t); m=asof_row(mt['15m'],t)
+    if h is None or q is None or m is None:return False
+    # Direction changes are observed only once when a completed bar becomes available.
+    prev=entry_at if previous_t is None else previous_t
+    hflip= prev<h.name<=t and bool(h['SAR_FLIP_DOWN' if long else 'SAR_FLIP_UP'])
+    qflip= prev<q.name<=t and bool(q['SAR_FLIP_DOWN' if long else 'SAR_FLIP_UP'])
+    pflip= prev<q.name<=t and bool(q['P1_FLIP_DOWN' if long else 'P1_FLIP_UP'])
+    weak=h.MOM_STATE in (('BULL_WEAK','BEAR_STRONG') if long else ('BEAR_WEAK','BULL_STRONG'))
+    vol=prev<m.name<=t and bool(m['TOP_BREAK' if long else 'BOTTOM_BREAK']) and weak
+    if policy=='T1_H1_SAR':return hflip
+    if policy=='T2_H4_SAR':return qflip
+    if policy=='T3_H4_P1':return pflip
+    if policy=='T4_VOLUME_H1':return vol
+    if policy=='T5_MTF_TRAIL':return qflip or pflip or (vol and h.SAR_DIR==-sign)
+    return False
+
+def matched_exit(trade,b,mt,dates,policy,bps,initial_stop,initial_target):
+    # All policies start with same actual v0.2 entry, original hard stop, quantity,
+    # and maximum holding horizon. Dynamic versions replace fixed profit target.
+    at=utc(trade['entry_at']); entry=float(trade['entry']); qty=int(trade['qty']);side=trade['side'];sgn=1 if side=='LONG' else -1
+    base_risk=risk_quality(entry,initial_stop,initial_target,side,bps)[0]
+    if at not in b.index:return None
+    date=b.loc[at,'session']; rank={s:i for i,s in enumerate(dates)}
+    if date not in rank:return None
+    limit=5 if side=='SHORT' else 7 if trade['sym'] in B else 10
+    final=dates[min(rank[date]+limit-1,len(dates)-1)]
+    stop=float(initial_stop);target=float(initial_target);favorable=0.; adverse=0.; exit_price=None; reason=None; exit_at=None
+    expected=pd.DatetimeIndex([] ,tz='UTC')
+    for ds in dates[rank[date]:rank[final]+1]:expected=expected.append(session_grid(pd.Timestamp(ds)))
+    previous_t=at
+    for t in expected[expected>=at]:
+        if t not in b.index:return None
+        row=b.loc[t];o=float(row.Open)
+        # Gap stop before a discretionary signal, both executed at open.
+        if (o<=stop if sgn==1 else o>=stop):exit_price=o;reason='STOP_GAP';exit_at=t+MIN15 if policy=='T0_FIXED' else t;break
+        if policy!='T0_FIXED' and exit_signal(policy,side,mt,t,at,previous_t):exit_price=o;reason='SIGNAL_EXIT';exit_at=t;break
+        if policy=='T5_MTF_TRAIL' and t>at:
+            q=asof_row(mt['4H'],t)
+            if q is not None and np.isfinite(q.SAR) and q.SAR_DIR==sgn:
+                # Only ratchet after favorable movement at least 1 initial R.
+                if sgn*(o-entry)>=base_risk:
+                    z=float(q.SAR)
+                    if sgn==1 and stop<z<o:stop=z
+                    if sgn==-1 and o<z<stop:stop=z
+        if policy=='T0_FIXED':hit=exit_on_bar({'stop':stop,'target':target,'side':side},row,bps)
+        else:hit=(stop,'STOP') if (row.Low<=stop if sgn==1 else row.High>=stop) else None
+        if hit:
+            exit_price=float(hit[0]);reason=hit[1];exit_at=t+MIN15
+            # No full-bar high/low used after uncertain intrabar exit.
+            favorable=max(favorable,sgn*(exit_price-entry),sgn*(o-entry));adverse=max(adverse,-sgn*(exit_price-entry),-sgn*(o-entry));break
+        favorable=max(favorable,sgn*((row.High if sgn==1 else row.Low)-entry))
+        adverse=max(adverse,-sgn*((row.Low if sgn==1 else row.High)-entry))
+        previous_t=t
+        if t+MIN15==CAL.session_close(pd.Timestamp(final)):
+            exit_price=float(row.Close);reason='TIME' if final!=dates[-1] else 'WINDOW_END';exit_at=t+MIN15;break
+    if exit_price is None:return None
+    # Include open-gap moves even when exit precedes the bar.
+    favorable=max(favorable,sgn*(exit_price-entry));adverse=max(adverse,-sgn*(exit_price-entry))
+    fees=(entry+exit_price)*bps/10000+(entry*.03*max(0,(exit_at-at).total_seconds()/86400)/365 if sgn==-1 else 0)
+    net=(sgn*(exit_price-entry)-fees)/base_risk
+    return {'sym':trade['sym'],'strategy':trade['strategy'],'entry_at':str(at),'exit_at':str(exit_at),'side':side,'reason':reason,'net_r':net,'pnl':net*base_risk*qty,'mfe_r_lower_bound':favorable/base_risk,'mae_r_lower_bound':adverse/base_risk,'giveback_r_lower_bound':(favorable-sgn*(exit_price-entry))/base_risk}
+
+def paired_summary(trades):
+    rs=[x['net_r'] for x in trades]; wins=[x for x in rs if x>0];loss=[x for x in rs if x<0]
+    return {'n':len(rs),'expectancy_r':float(np.mean(rs)) if rs else None,'win_rate':len(wins)/len(rs) if rs else None,'pf':sum(wins)/-sum(loss) if loss else None,'mean_giveback_r_lower_bound':float(np.mean([x['giveback_r_lower_bound'] for x in trades])) if rs else None}
+
 def report_md(out):
     def f(x):return 'N/A' if x is None else f'{x:.3f}'
-    lines=['# CC Scanner weekend research v0.2','Research only; no orders, no Telegram. Not full v10.0 Pro.','',f"Status: {out.get('status','INCOMPLETE')} | Source: {out['source']} | cutoff: {out['cutoff']} | split: {out['split']} | eligible symbols: {len(out['eligible'])} | historical event windows: {out.get('event_windows',0)}",'', 'Technical-only S1–S6 preliminary variants. The previously inspected holdout is now retrospective validation, NOT an untouched test. Hourly entry triggers remain unchanged (not a test of first 5/15/30-minute entry). PF is R-weighted; USD PF separately reported in JSON. No historical news, earnings, full macro, S7/S8, or TradingView numerical parity. Historical event guard applies only to supplied ex-ante windows. Costs and short borrow assumed; no locate, margin or dividend modeling. VWAP is a 15m approximation. Drawdown is realized-only. Current watchlist creates selection bias.','', '| Variant | Delay min | Cost bps/side | Window | Trades | Win rate | Mean net R | PF(R) | PF(USD) | P&L USD | Realized DD % | Unresolved |','|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|']
+    lines=['# CC Scanner weekend research v0.3','Research only; no orders. Workflow may send Telegram research summary. Not full v10.0 Pro.','',f"Status: {out.get('status','INCOMPLETE')} | Source: {out['source']} | cutoff: {out['cutoff']} | split: {out['split']} | eligible symbols: {len(out['eligible'])} | historical event windows: {out.get('event_windows',0)}",'', 'Technical-only S1–S6 preliminary variants. The previously inspected holdout is now retrospective validation, NOT an untouched test. Hourly entry triggers remain unchanged (not a test of first 5/15/30-minute entry). PF is R-weighted; USD PF separately reported in JSON. No historical news, earnings, full macro, S7/S8, or TradingView numerical parity. Historical event guard applies only to supplied ex-ante windows. Costs and short borrow assumed; no locate, margin or dividend modeling. VWAP is a 15m approximation. Drawdown is realized-only. Current watchlist creates selection bias.','', '| Variant | Delay min | Cost bps/side | Window | Trades | Win rate | Mean net R | PF(R) | PF(USD) | P&L USD | Realized DD % | Unresolved |','|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|']
     for r in out['runs']:
         lines.append(f"| {r['variant']} | {r['delay']} | {r['bps']} | {r['window']} | {r['n']} | {f(r['win_rate'])} | {f(r['expectancy_r'])} | {f(r['pf'])} | {f(r.get('pf_usd'))} | {f(r['net_pnl'])} | {f(r['realized_drawdown_pct'])} | {r['unresolved']} |")
     lines+=['','## Rejection counts (validation, 5 bps)','',*[f"- {r['variant']} {r['delay']} min: {r['skipped']}" for r in out['runs'] if r['window']=='holdout' and r['bps']==5],'','## Data coverage','',* [f'- {s}: {v}' for s,v in out['coverage'].items()], '', 'Never enable real trade alerts on these results alone. Check missing data, sample sizes, out-of-sample and delay/cost sensitivity, then paper test.']
-    return '\n'.join(lines)+'\n'
+    lines+=['','## Paired exit research (fixed entry, not a portfolio replay)','Identical v0.2 fills at 15m delay; dynamic versions replace the fixed target, keep original stop and max hold. Overlapping positions are possible; no portfolio P&L/drawdown inferred. MFE/giveback are conservative lower bounds due to intrabar ambiguity. W/D context reported only; no W/D entry filter or actual TradingView parity yet. All intervals already inspected, descriptive only.','', '| Cohort | Window | Exit | Pairs | Mean R | Delta R vs T0 | PF | Excluded | T0 mismatch |','|---|---|---|---:|---:|---:|---:|---:|---:|']
+    for r in out.get('paired_exits',[]):lines.append(f"| {r['cohort']} | {r['window']} | {r['policy']} | {r['n']} | {f(r['expectancy_r'])} | {f(r['mean_delta_r'])} | {f(r['pf'])} | {r['excluded']} | {r['baseline_mismatch']} |")
+    lines+=['','## Last closed multi-timeframe context (research only)',*[f"- {sym}: {ctx}" for sym,ctx in out.get('mtf_context',{}).items()]]
+    return '\n'.join(lines)+'\n' 
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--source',choices=['alpaca','yahoo','csv'],default='alpaca');p.add_argument('--days',type=int,default=1000);p.add_argument('--csv-dir',default='weekend_bars');p.add_argument('--out-dir',default='weekend_output');p.add_argument('--events');p.add_argument('--cutoff',default='2027-01-01T00:00:00Z');a=p.parse_args()
@@ -425,6 +535,23 @@ def main():
             r=simulate(candidates,bars,frames,ds,60,policy=='FULL',15,flags,gaps,events,opening,rr_floor=floor,guard_policy=policy)
             out['runs'].append({'variant':variant,'delay':60,'bps':15,'window':name,'rr_floor':floor,'guard_policy':policy,**r})
     out['status']='DESCRIPTIVE_ONLY';out['candidate_count']=len(candidates)
+    out['research_version']='0.3';out['paired_exits']=[];out['mtf_context']={}
+    mt={sym:mtf_features(b,*frames[sym]) for sym,b in bars.items()}
+    for sym,fs in mt.items():
+        out['mtf_context'][sym]={tf: {'end':str(f.index[-1]),'P1':int(f.P1_DIR.iloc[-1]),'SAR':int(f.SAR_DIR.iloc[-1]),'MOM':str(f.MOM_STATE.iloc[-1])} for tf,f in fs.items() if len(f)}
+    for r in out['runs']:
+        if r['variant'] not in ('BASE','VWAP_ONLY','GUARDED') or r['delay']!=15 or r['bps']!=5:continue
+        ds=dates[:split] if r['window']=='train' else dates[split:]
+        paired={k:[] for k in EXIT_POLICIES}; excluded=0; mismatch=0
+        for trade in r['trades']:
+            sym=trade['sym']; rows={k:matched_exit(trade,bars[sym],mt[sym],ds,k,r['bps'],trade['initial_stop'],trade['initial_target']) for k in EXIT_POLICIES}
+            if any(v is None for v in rows.values()):excluded+=1;continue
+            if abs(rows['T0_FIXED']['net_r']-trade['net_r'])>1e-7:mismatch+=1;continue
+            for k,v in rows.items():paired[k].append(v)
+        for k,ts in paired.items():
+            delta=[a['net_r']-b['net_r'] for a,b in zip(ts,paired['T0_FIXED'])]
+            out['paired_exits'].append({'cohort':r['variant'],'window':r['window'],'policy':k,'excluded':excluded,'baseline_mismatch':mismatch,'mean_delta_r':float(np.mean(delta)) if delta else None,**paired_summary(ts),'trades':ts})
+        print('Paired exits',r['variant'],r['window'],len(paired['T0_FIXED']),'excluded',excluded,'mismatch',mismatch,flush=True)
     (dest/'report.json').write_text(json.dumps(out,indent=2,allow_nan=False));(dest/'report.md').write_text(report_md(out));print('Research report written. No automatic promotion.')
 
 if __name__=='__main__':main()
