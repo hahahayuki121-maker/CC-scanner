@@ -1,4 +1,4 @@
-name: CC Weekend Research v0.2 (no orders)
+name: CC Weekend Research v0.3 (no orders)
 on:
   workflow_dispatch:
     inputs:
@@ -63,24 +63,23 @@ jobs:
               return f"{x:.{digits}f}" if isinstance(x,(int,float)) and math.isfinite(x) else "N/A"
           url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
           status = os.environ.get('RESEARCH_JOB_STATUS','unknown')
-          lines = ["📊 CC Scanner｜週末回測 v0.2", "研究用途・不代表交易建議", f"工作流程：{status}"]
+          lines = ["📊 CC Scanner｜週末回測 v0.3", "研究用途・不代表交易建議", f"工作流程：{status}"]
           p = Path('weekend_output/report.json')
           if p.is_file():
               try:
                   d = json.loads(p.read_text())
                   lines += [f"報告狀態：{d.get('status','UNKNOWN')}", f"合格標的：{len(d.get('eligible',[]))}/27", f"截止：{d.get('cutoff','N/A')}", "", "既有驗證區間比較（非全新樣本外）"]
-                  for r in d.get('runs',[]):
+                  for r in d.get('paired_exits',[]):
                       if r.get('window') != 'holdout': continue
-                      if r.get('bps') != 5 or r.get('delay') not in (0,60): continue
-                      w=r.get('win_rate'); w=100*w if isinstance(w,(int,float)) else None
-                      lines += [f"{r['variant']}｜延遲 {r['delay']} 分", f"{r['n']} 筆｜勝率 {fmt(w,1)}%｜淨R {fmt(r.get('expectancy_r'))}｜PF {fmt(r.get('pf'))}", f"已實現回撤 {fmt(r.get('realized_drawdown_pct'))}%｜未結算 {r.get('unresolved','N/A')}"]
-                      lines.append(f"  USD PF {fmt(r.get('pf_usd'))}｜淨損益 {fmt(r.get('net_pnl'))} USD")
+                      if r.get('cohort') not in ('VWAP_ONLY','GUARDED'): continue
+                      lines += [f"{r['cohort']}｜{r['policy']}", f"{r['n']} 筆｜淨R {fmt(r.get('expectancy_r'))}｜相對T0 {fmt(r.get('mean_delta_r'))}R｜PF {fmt(r.get('pf'))}"]
+                      if r.get('excluded') or r.get('baseline_mismatch'): lines.append(f"排除 {r.get('excluded')}｜基準不符 {r.get('baseline_mismatch')}")
                   if d.get('status') != 'DESCRIPTIVE_ONLY': lines.append('⚠️ 資料不足或回測受阻，不可作為盈利依據。')
               except (ValueError, TypeError, KeyError, OSError):
                   lines.append('⚠️ 報告無法解析，請查看執行紀錄。')
           else:
               lines.append('⚠️ 未產生報告：可能為安裝、測試、API或執行失敗。')
-          lines += ['', '完整15分鐘延遲、成本、策略及拒絕原因見附件。W/4H停利、S7/S8及歷史新聞未完成。', '無自動策略啟用。', url]
+          lines += ['', '同進場配對出場研究，非組合績效；W/D僅背景。S7/S8、ETH/BTC、歷史新聞及TV逐根比對未完成。完整資料見附件。', '無自動策略啟用。', url]
           message='\n'.join(lines)
           # Telegram 4096 character limit; preserve link even if report expands.
           if len(message.encode('utf-16-le'))//2 > 3900:
