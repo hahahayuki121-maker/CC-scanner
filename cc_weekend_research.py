@@ -163,7 +163,7 @@ def fetch_alpaca(sym,start,end,timeframe="15Min"):
     headers={'APCA-API-KEY-ID':key,'APCA-API-SECRET-KEY':secret}; out=[]; seen=set()
     for _ in range(100):
         for retry in range(3):
-            r=requests.get(f'https://data.alpaca.markets/v2/stocks/{sym}/bars',params=p,headers=headers,timeout=(10,35))
+            r=paced_get(f'https://data.alpaca.markets/v2/stocks/{sym}/bars',params=p,headers=headers,timeout=(10,35))
             if r.status_code==429 or r.status_code>=500: time.sleep(2**retry); continue
             break
         if not r.ok: raise ValueError(f'Alpaca HTTP {r.status_code}')
@@ -199,12 +199,12 @@ def features(d):
     return day,h
 
 def last_daily(day,s):
-    p=day.loc[day.index<s]
-    return p.iloc[-1] if len(p)>=55 else None
+    n=day.index.searchsorted(s,side="left")
+    return day.iloc[n-1] if n>=55 else None
 
-def candidate_rows(frames):
+def candidate_rows(frames, symbols=None):
     out=[]
-    for sym in ACTIVE:
+    for sym in (ACTIVE if symbols is None else symbols):
         if sym not in frames: continue
         d,h=frames[sym]; last_kind=set()
         for i in range(65,len(h)):
@@ -214,7 +214,7 @@ def candidate_rows(frames):
             # Never use today's completed daily bar in an intraday decision.
             bullish=p.P1_DIR==1 and p.Close>p.MA50 and p.UP20
             if bullish and hist.Low.min()<=r.MA20+.3*r.ATR and r.Close>r.MA20 and r.SAR_DIR==1 and r.MOM_UP and (prev.SAR_DIR==-1 or prev.Close<=prev.MA20): kinds.append(('S1','LONG'))
-            if sym in A+INDEX and (p.RSI<40 or p.Close<p.MA20-p.ATR) and r.SAR_DIR==1 and r.MOM_UP and r.Close>r.PRIOR_H3: kinds.append(('S2','LONG'))
+            if (sym in A+INDEX or sym not in POOL) and (p.RSI<40 or p.Close<p.MA20-p.ATR) and r.SAR_DIR==1 and r.MOM_UP and r.Close>r.PRIOR_H3: kinds.append(('S2','LONG'))
             if bullish and hist.iloc[:-1].Close.max()>p.H20 and r.Low<=p.H20+.4*r.ATR and r.Close>p.H20 and r.SAR_DIR==1 and r.MOM_UP and np.isfinite(r.RVOL) and r.RVOL>=1.5: kinds.append(('S3','LONG'))
             if sym in ['AEP','AMGN','BRK.B','TMO','DHR','TXN'] and 'SPY' in frames:
                 m=last_daily(frames['SPY'][0],s)
@@ -299,7 +299,7 @@ def exit_on_bar(pos,row,bps):
     if (h>=t if long else l<=t): return t,'TARGET'
     return None
 
-def simulate(candidates,bars,frames,dates,delay,protected,bps,flags,gaps,events,opening=None, rr_floor=None, guard_policy=None, exit_policy="T0_FIXED", exit_delay=0):
+def simulate(candidates,bars,frames,dates,delay,protected,bps,flags,gaps,events,opening=None, rr_floor=None, guard_policy=None, exit_policy="T0_FIXED", exit_delay=0, additional_gate=None):
     if exit_policy not in {"T0_FIXED","T1_H1_SAR"} or exit_delay<0:raise ValueError("invalid exit configuration")
     # Independent experimental guard profiles; legacy defaults unchanged.
     policy=guard_policy or ("FULL" if protected else "NONE")
@@ -326,8 +326,10 @@ def simulate(candidates,bars,frames,dates,delay,protected,bps,flags,gaps,events,
         pnl=(sign*(x-p['entry'])-fees)*p['qty']; balance+=pnl;peak=max(peak,balance);dd=max(dd,(peak-balance)/peak)
         trades.append({'sym':p['sym'],'strategy':p['strategy'],'side':p['side'],'entry_at':str(p['entry_at']),'exit_at':str(t),'entry':p['entry'],'exit':x,'qty':p['qty'],'initial_stop':p['stop'],'initial_target':p['target'],'net_r':pnl/(p['risk']*p['qty']),'pnl':pnl,'reason':reason})
     previous_t=None
-    for t,row in timeline.iterrows():
-        s=row.session
+    for i,t in enumerate(grid):
+        if not active and t not in pending:
+            previous_t=t;continue
+        row=timeline.iloc[i];s=row.session
         # Unknown bar path: do not silently jump over data holes or invent an exit.
         if any(t not in bars[sym].index for sym in active):
             skipped['unresolved_position_data_gap']+=len(active);halted=True;break
@@ -336,7 +338,7 @@ def simulate(candidates,bars,frames,dates,delay,protected,bps,flags,gaps,events,
             sym=c['sym']; b=bars[sym]
             if t not in b.index:skipped['missing_entry_bar']+=1;continue
             x=float(b.loc[t,'Open']); q=risk_quality(x,c['stop'],c['target'],c['side'],bps)
-            floor=rr_floor if rr_floor is not None else (2.5 if sym in B else 2.)
+            floor=rr_floor if rr_floor is not None else (2.5 if sym in B or sym not in POOL else 2.)
             if q is None or q[1]<floor:skipped['net_rr']+=1;continue
             if abs(x-c['ref'])>.5*c['atr']:skipped['outside_entry_band']+=1;continue
             risk_scale=1.
@@ -355,6 +357,11 @@ def simulate(candidates,bars,frames,dates,delay,protected,bps,flags,gaps,events,
                 levels=(opening or {}).get((sym,t))
                 if levels is None or (x<max(levels) if c['side']=='LONG' else x>min(levels)):
                     skipped['opening_reversal_or_unknown']+=1;continue
+            if additional_gate is not None:
+                scale,reason=additional_gate(c,t,x)
+                if reason!='ok':skipped[reason]+=1
+                if scale is None:continue
+                risk_scale*=scale
             ranked.append((q[1],c,x,q[0],risk_scale))
         for rr,c,x,risk,risk_scale in sorted(ranked,key=lambda z:(-z[0],z[1]['sym'],z[1]['strategy'])):
             sym=c['sym'];group_conflict=any(same_group(sym,k) for k in active)
@@ -362,7 +369,7 @@ def simulate(candidates,bars,frames,dates,delay,protected,bps,flags,gaps,events,
                 skipped['portfolio_conflict_or_daily_cap']+=1;continue
             available=max(0,balance-sum(p['entry']*p['qty'] for p in active.values()))
             remaining=max(0,balance*.01-sum(p['risk']*p['qty'] for p in active.values()))
-            budget=min(remaining,balance*(.0015 if sym in B else .0025)*risk_scale)
+            budget=min(remaining,balance*(.0015 if sym in B or sym not in POOL else .0025)*risk_scale)
             qty=int(min(budget/risk,available/(x*(1+bps/10000))))
             if qty<=0:skipped['position_size']+=1;continue
             active[sym]={**c,'entry':x,'entry_at':t,'entry_session':s,'risk':risk,'qty':qty};daily_count[s]+=1
@@ -378,7 +385,7 @@ def simulate(candidates,bars,frames,dates,delay,protected,bps,flags,gaps,events,
                         p.setdefault('exit_due',h.name+pd.Timedelta(minutes=exit_delay))
                     if 'exit_due' in p and t>=p['exit_due']:result=(o,'SIGNAL_EXIT');exit_at=t
                     elif (b.Low<=p['stop'] if long else b.High>=p['stop']):result=(p['stop'],'STOP')
-            limit=5 if p['side']=='SHORT' else 7 if sym in B else 10
+            limit=5 if p['side']=='SHORT' else 7 if sym in B or sym not in POOL else 10
             end_session=t+MIN15==CAL.session_close(pd.Timestamp(s))
             if result is None and end_session and (rank[s]-rank[p['entry_session']]+1>=limit or s==used_dates[-1]):result=(float(b.Close),'TIME' if s!=used_dates[-1] else 'WINDOW_END')
             if result:
@@ -533,7 +540,7 @@ def opening_candidates(days,calendar_dates,width):
         result.append({'session':ds,'at':block.index[-1]+MIN5,'ref':c,'stop':stop,'target':c+2.5*risk,'risk':risk,'rvol':rvol,'strategy':kind})
     return result
 
-def opening_replay(candidates,by_symbol,dates,delay,bps):
+def opening_replay(candidates,by_symbol,dates,delay,bps,step=MIN5):
     # One open position, two trades/session, no overnight; chronological next-open execution.
     balance=5000.; peak=balance; dd=0.; trades=[]; skipped=Counter(); pending=defaultdict(list)
     date_set=set(dates)
@@ -544,9 +551,10 @@ def opening_replay(candidates,by_symbol,dates,delay,bps):
         if b is None or t not in b.index or t>=b.index[0]+pd.Timedelta(hours=2):skipped['expired_or_missing']+=1;continue
         pending[(c['session'],t)].append(c)
     for ds in dates:
-        idx=pd.date_range(CAL.session_open(pd.Timestamp(ds)),CAL.session_close(pd.Timestamp(ds)),freq='5min',inclusive='left')
+        idx=pd.date_range(CAL.session_open(pd.Timestamp(ds)),CAL.session_close(pd.Timestamp(ds)),freq=step,inclusive='left')
         pos=None; count=0; losses=0; day_start=balance; seen=set()
         for t in idx:
+            if pos is None and (ds,t) not in pending:continue
             # Existing position first; do not recycle a same-bar intrabar exit into a new fill.
             was_active=pos is not None
             if not was_active and count<2 and losses<2 and day_start-balance<day_start*.005:
@@ -564,80 +572,287 @@ def opening_replay(candidates,by_symbol,dates,delay,bps):
             if hit is None and t==idx[-1]:hit=(float(row.Close),'EOD')
             if hit is None:continue
             x,reason=hit; net=(x-pos['entry']-(x+pos['entry'])*bps/10000)*pos['qty'];balance+=net;peak=max(peak,balance);dd=max(dd,(peak-balance)/peak);losses+=int(net<0)
-            trades.append({'sym':pos['sym'],'strategy':pos['strategy'],'entry_at':str(pos['entry_at']),'exit_at':str(t+MIN5),'reason':reason,'net_r':net/(pos['initial_risk']*pos['qty']),'pnl':net});pos=None
+            trades.append({'sym':pos['sym'],'strategy':pos['strategy'],'entry_at':str(pos['entry_at']),'exit_at':str(t+step),'reason':reason,'net_r':net/(pos['initial_risk']*pos['qty']),'pnl':net});pos=None
     rs=[t['net_r'] for t in trades];wins=[r for r in rs if r>0];loss=[r for r in rs if r<0]
     return {'n':len(rs),'expectancy_r':float(np.mean(rs)) if rs else None,'win_rate':len(wins)/len(rs) if rs else None,'pf':sum(wins)/-sum(loss) if loss else None,'net_pnl':balance-5000,'realized_drawdown_pct':dd*100,'skipped':dict(skipped),'trades':trades}
 
 
+# v0.5: independently test additional gates on the same historical stock data.
+# Data timestamps are bar OPEN timestamps unless explicitly converted to close times.
+import re, io, zipfile
+from functools import lru_cache
+
+API_CALLS=Counter()
+
+def paced_get(url, **kwargs):
+    # Sequential requests; even a burst of successful responses stays under 120/min.
+    time.sleep(.55)
+    API_CALLS['alpaca']+=1
+    return requests.get(url,**kwargs)
+
+def new_symbols(value):
+    items=list(dict.fromkeys(x.upper().strip() for x in re.split(r'[,\s]+',value) if x.strip()))
+    if len(items)>10 or any(not re.fullmatch(r'[A-Z][A-Z0-9.\-]{0,9}',x) for x in items):
+        raise ValueError('Enter up to 10 valid US symbols, comma or space separated')
+    return [x for x in items if x not in POOL]
+
+def asset_identity(sym):
+    # Asset endpoint is optional for research. Fail closed if identity cannot be checked.
+    r=paced_get(f'https://paper-api.alpaca.markets/v2/assets/{sym}',headers={'APCA-API-KEY-ID':os.environ.get('ALPACA_KEY',''),'APCA-API-SECRET-KEY':os.environ.get('ALPACA_SECRET','')},timeout=(8,20))
+    if not r.ok:raise ValueError(f'Asset metadata HTTP {r.status_code}')
+    j=r.json()
+    if j.get('symbol')!=sym or j.get('class')!='us_equity' or j.get('status')!='active' or not j.get('tradable'):
+        raise ValueError('Identity/status not eligible')
+    return {k:j.get(k) for k in ('id','symbol','name','exchange','class','status')}
+
+@lru_cache(maxsize=4096)
+def pre_bounds(ds):
+    s=pd.Timestamp(ds); op=CAL.session_open(s)
+    return op-pd.Timedelta(hours=5,minutes=30),op-pd.Timedelta(minutes=30),op
+
+def premarket_snapshots(raw, day, ss):
+    # Snapshot at 09:00 ET. Missing intervals remain missing, never synthetic zero bars.
+    # Same-session data after 09:00 are not read. Volume baseline includes only past snapshots.
+    out={}; prior_vol=[]
+    for s in ss:
+        ds=str(s.date()); start,cut,op=pre_bounds(ds)
+        p=last_daily(day,ds)
+        b=raw.loc[(raw.index>=start)&(raw.index+MIN15<=cut)]
+        if p is None or b.empty:continue
+        v=float(b.Volume.sum()); dv=float((b.Volume*b.Close).sum()); last=float(b.Close.iloc[-1]); count=len(b)
+        recent=b.index[-1]+MIN15>=cut-MIN15
+        base=float(np.median(prior_vol[-20:])) if len(prior_vol)>=10 else None
+        adequate=bool(count>=8 and recent and dv>=500000 and v>0 and base is not None and base>0)
+        out[ds]={'at':str(cut),'count':count,'dollar_volume':dv,'rvol':v/base if base and base>0 else None,'gap':last/float(p.Close)-1,'last':last,'high':float(b.High.max()),'low':float(b.Low.min()),'prior_close':float(p.Close),'atr':float(p.ATR),'adequate':adequate}
+        if count>=8 and recent and v>0:prior_vol.append(v)
+    return out
+
+def mtf_rows(t, mt):
+    return {k:asof_row(mt[k],t) for k in ('W','D','4H','1H','15m')}
+
+def mtf_ready(t, mt):
+    return all(r is not None and np.isfinite(r.MOM) and r.P1_DIR!=0 and r.SAR_DIR!=0 for r in mtf_rows(t,mt).values())
+
+def mtf_entry_check(c, t, mt):
+    rows=mtf_rows(t,mt)
+    if any(r is None or not np.isfinite(r.MOM) or r.P1_DIR==0 or r.SAR_DIR==0 for r in rows.values()):return False,'mtf_warmup' 
+    w,d,q,h,m=(rows[k] for k in ('W','D','4H','1H','15m'))
+    sign=1 if c['side']=='LONG' else -1
+    strong_against='BEAR_STRONG' if sign==1 else 'BULL_STRONG'
+    if h.SAR_DIR!=sign:return False,'mtf_hour_reversed'
+    # S2 is a rebound, not a trend continuation: weekly/daily bear allowed.
+    if c['strategy']=='S2':
+        if q.MOM_STATE==strong_against:return False,'mtf_h4_against_rebound'
+    elif w.MOM_STATE==strong_against or d.P1_DIR!=sign or q.MOM_STATE==strong_against:
+        return False,'mtf_context_against_trend'
+    if m.MOM_STATE==strong_against and m.SAR_DIR==-sign:return False,'mtf_15m_against'
+    return True,'ok'
+
+def premarket_risk(c, price, snap):
+    if not snap or not snap['adequate'] or not np.isfinite(snap['atr']) or snap['atr']<=0:return 'UNKNOWN'
+    # Pre-open extension > 1 daily ATR and actual entry still near/above premarket high (long).
+    # Mirror for shorts. Flag only; risk reduction is tested separately, not mandatory.
+    sign=1 if c['side']=='LONG' else -1
+    ext=sign*(snap['last']-snap['prior_close'])/snap['atr']
+    edge=snap['high'] if sign==1 else snap['low']
+    if ext>=1 and sign*(price-edge)>=-.25*snap['atr']:return 'EXTENDED'
+    return 'NORMAL'
+
+def extra_gate(policy, mt, pre):
+    def gate(c,t,x):
+        if policy in ('MTF','BOTH'):
+            ok,reason=mtf_entry_check(c,t,mt[c['sym']])
+            if not ok:return None,reason
+        if policy in ('PRE_HALF','BOTH'):
+            state=premarket_risk(c,x,pre.get(c['sym'],{}).get(c['session']))
+            if state=='EXTENDED':return .5,'pre_extended_half'
+            if state=='UNKNOWN':return 1.,'pre_unknown_observe'
+        return 1.,'ok'
+    return gate
+
+def pre_open_candidates(raw, day, pre, regular_bars):
+    # 09:00 ET snapshot identifies a potential mover before the open. Only enter
+    # AFTER first regular 15m closes, with a real prior resistance as target.
+    result=[]
+    for ds,b in regular_bars.groupby('session'):
+        p=pre.get(ds); prev=last_daily(day,ds)
+        if p is None or prev is None or not p['adequate'] or p['rvol']<2 or p['gap']<.02:continue
+        r=b.iloc[0]; t=b.index[0]+MIN15; ref=float(r.Close)
+        rng=float(r.High-r.Low)
+        if rng<=0 or ref<=r.Open or ref<r.Low+.65*rng:continue
+        stop=float(r.Low)-.1*float(prev.ATR)
+        levels=[float(v) for v in (p['high'],prev.H20) if np.isfinite(v) and v>ref]
+        if not levels or stop<=0 or ref<=stop:continue
+        result.append({'session':ds,'at':t,'ref':ref,'stop':stop,'target':min(levels),'risk':ref-stop,'rvol':p['rvol'],'strategy':'PRE_OPEN_RETEST'})
+    return result
+
+# ETH/BTC spot signal proxy; no derivatives, leverage, or liquidation claims.
+def archive_frame(content):
+    with zipfile.ZipFile(io.BytesIO(content)) as z:
+        names=[n for n in z.namelist() if n.endswith('.csv')]
+        if len(names)!=1:raise ValueError('unexpected archive contents')
+        with z.open(names[0]) as f:d=pd.read_csv(f,header=None,usecols=range(6))
+    d.columns=['ts']+COLS
+    d['ts']=pd.to_numeric(d.ts,errors='raise').astype('int64'); vals=d.ts.to_numpy()
+    # Binance spot changed milliseconds to microseconds on 2025-01-01.
+    d.index=pd.to_datetime(np.where(vals>=10**15,vals,vals*1000),unit='us',utc=True)
+    return validate_bars(d)
+
+def download_crypto(start,end):
+    pieces=[]; missing=[]; root='https://data.binance.vision/data/spot'; sym='ETHBTC'; tf='15m'
+    months=pd.period_range(start.tz_localize(None), (end-MIN15).tz_localize(None),freq='M')
+    def get(url):
+        API_CALLS['crypto_archive']+=1
+        r=requests.get(url,timeout=(8,25))
+        if r.status_code==404:return None
+        if not r.ok:raise ValueError(f'Archive HTTP {r.status_code}')
+        return archive_frame(r.content)
+    for month in months:
+        label=str(month); name=f'{sym}-{tf}-{label}.zip'; p=get(f'{root}/monthly/klines/{sym}/{tf}/{name}')
+        if p is not None:pieces.append(p);continue
+        # Daily fallback for at most last two months; older missing months are gaps.
+        if month not in months[-2:]:missing.append(label);continue
+        for dt in pd.date_range(max(start.normalize(),month.start_time.tz_localize('UTC')),min((end-MIN15).normalize(),month.end_time.normalize().tz_localize('UTC')),freq='D'):
+            name=f'{sym}-{tf}-{dt.date()}.zip'; q=get(f'{root}/daily/klines/{sym}/{tf}/{name}')
+            if q is None:missing.append(str(dt.date()))
+            else:pieces.append(q)
+    if not pieces:raise ValueError('no ETHBTC archive bars')
+    d=pd.concat(pieces).sort_index();d=d.loc[(d.index>=start)&(d.index+MIN15<=end)]
+    d=validate_bars(d)
+    # No simulated positions across any missing interval. Use longest uninterrupted segment.
+    groups=(d.index.to_series().diff()!=MIN15).cumsum(); sizes=groups.value_counts(); d=d.loc[groups==sizes.index[0]]
+    if len(d)<96*180:raise ValueError('fewer than 180 continuous days')
+    return d,missing
+
+def crypto_features(d):
+    m=indicators(d); m.index=m.index+MIN15
+    # All crypto timestamps UTC. Use only full 1h/4h bars.
+    agg={'Open':'first','High':'max','Low':'min','Close':'last','Volume':'sum'}
+    mt={}
+    for label,rule,n in [('1H','1h',4),('4H','4h',16)]:
+        g=d.resample(rule,label='right',closed='left'); q=g.agg(agg); q=q.loc[g.Close.count()==n];mt[label]=indicators(q)
+    hist=m.Close.ewm(span=12,adjust=False).mean()-m.Close.ewm(span=26,adjust=False).mean(); hist=hist-hist.ewm(span=9,adjust=False).mean()
+    m['BREAK20']=m.Close>m.High.shift().rolling(20).max()
+    m['DIV']=False; m['HIDDEN_DIV']=False; piv=[]; w=3
+    a=hist.to_numpy(); lows=m.Low.to_numpy()
+    for i in range(2*w,len(m)):
+        k=i-w
+        if a[k]<0 and a[k]==min(a[k-w:i+1]):
+            if piv:
+                j=piv[-1]
+                if 5<=k-j<=96:
+                    m.iloc[i,m.columns.get_loc('DIV')]=bool(lows[k]<lows[j] and a[k]>a[j])
+                    m.iloc[i,m.columns.get_loc('HIDDEN_DIV')]=bool(lows[k]>lows[j] and a[k]<a[j])
+            piv.append(k)
+    return m,mt
+
+def crypto_study(d,delay,bps,mode,begin,end,features_=None):
+    m,mt=features_ if features_ is not None else crypto_features(d)
+    if mode=='BREAK20':flags=m.BREAK20
+    elif mode=='DIV':flags=m.DIV|m.HIDDEN_DIV
+    else:
+        h=mt['1H'].SAR_DIR.reindex(m.index,method='ffill');q=mt['4H'].MOM_STATE.reindex(m.index,method='ffill')
+        flags=m.BREAK20&(h==1)&q.isin(['BULL_STRONG','BULL_WEAK','BEAR_WEAK'])
+    flags=flags&~flags.shift(1,fill_value=False)
+    subset=m.loc[flags&(m.index>=begin)&(m.index<end)]
+    signals=[(t+pd.Timedelta(minutes=delay),float(r.Close),float(r.ATR)) for t,r in subset.iterrows()]
+    pending={t:(ref,atr) for t,ref,atr in signals}; balance=1.; peak=1.;dd=0.;pos=None;trades=[]; fee=bps/10000
+    b=d.loc[(d.index>=begin)&(d.index+MIN15<=end)]
+    for i,t in enumerate(b.index):
+        if pos is None and t not in pending:continue
+        r=b.iloc[i]
+        if pos is None and t in pending and t+MIN15<=end:
+            ref,atr=pending[t]; entry=float(r.Open)
+            if not np.isfinite(atr) or atr<=0 or abs(entry-ref)>.5*atr:continue
+            stop=entry-1.5*atr
+            if stop<=0:continue
+            pos={'entry':entry,'stop':stop,'target':entry+2*(entry-stop),'side':'LONG','at':t,'risk':entry-stop,'btc':balance}
+        if pos is None:continue
+        hit=exit_on_bar(pos,r,bps)
+        if hit is None and (t+MIN15>=pos['at']+pd.Timedelta(hours=8) or t==b.index[-1]):hit=(float(r.Close),'TIME')
+        if hit:
+            x,reason=hit; new=balance*(x/pos['entry'])*(1-fee)**2; rr=(new-balance)/(balance*pos['risk']/pos['entry']);trades.append({'at':str(pos['at']),'exit':str(t+MIN15),'net_r':rr,'reason':reason});balance=new;peak=max(peak,balance);dd=max(dd,(peak-balance)/peak);pos=None
+    rs=[x['net_r'] for x in trades]; wins=sum(x for x in rs if x>0); losses=-sum(x for x in rs if x<0)
+    return {'n':len(rs),'expectancy_r':float(np.mean(rs)) if rs else None,'pf':wins/losses if losses else None,'end_btc':balance,'realized_drawdown_pct':dd*100,'trades':trades}
+
 def report_md(out):
+    lines=['# CC Weekend Research v0.5','Research only; no orders. Existing retrospective validation, not untouched OOS.',f"Status: {out.get('status')} | Eligible: {len(out.get('eligible',[]))} | API requests: {out.get('requests',{})}",f"Candidate count after common MTF warmup: {out.get('candidate_count','N/A')}/{out.get('before_common_warmup','N/A')}", 'W/D/4H/1H/15m closed-bar entry ablation; H1 SAR exit retained. Fixed-stock BASE and additional gates share the same MTF-ready candidates, so BASE may differ from v0.4. New-stock BASE_ALL includes pre-weekly-warmup candidates, BASE and MTF share the ready subset. Premarket snapshot 09:00 ET (no overnight/quotes). PRE_HALF reduces risk only when extended. New tickers tested separately with fixed rules, not promoted. Crypto is Binance spot proxy, not original BREAK/half-MACD triple or futures; no liquidation, funding or leverage modeled. All costs assumed; equity drawdown realized only.', '', '| Cohort | Gate | Delay | bps | Window | n | Mean R | PF(R) | USD | DD % | Unresolved |','|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|']
     def f(x):return 'N/A' if x is None else f'{x:.3f}'
-    lines=['# CC Scanner weekend research v0.4','Research only; no orders. Workflow may send Telegram research summary. Not full v10.0 Pro.','',f"Status: {out.get('status','INCOMPLETE')} | Source: {out['source']} | cutoff: {out['cutoff']} | split: {out['split']} | eligible symbols: {len(out['eligible'])} | historical event windows: {out.get('event_windows',0)}",'', 'Technical-only S1–S6 preliminary portfolio variants; separate early opening long-only prototype. The previously inspected holdout is now retrospective validation, NOT an untouched test. Hourly swing entry triggers remain unchanged; opening study is separate. PF is R-weighted; USD PF separately reported in JSON. No historical news, earnings, full macro, full S7/S8, ETH/BTC, or TradingView numerical parity. Historical event guard applies only to supplied ex-ante windows. Costs and short borrow assumed; no locate, margin or dividend modeling. VWAP is a 15m approximation. Drawdown is realized-only. Current watchlist creates selection bias.','', '| Variant | Exit | Delay min | Cost bps/side | Window | Trades | Win rate | Mean net R | PF(R) | PF(USD) | P&L USD | Realized DD % | Unresolved |','|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|']
-    for r in out['runs']:
-        lines.append(f"| {r['variant']} | {r.get('exit_policy','T0_FIXED')} | {r['delay']} | {r['bps']} | {r['window']} | {r['n']} | {f(r['win_rate'])} | {f(r['expectancy_r'])} | {f(r['pf'])} | {f(r.get('pf_usd'))} | {f(r['net_pnl'])} | {f(r['realized_drawdown_pct'])} | {r['unresolved']} |")
-    lines+=['','## Rejection counts (validation, 5 bps)','',*[f"- {r['variant']} {r.get('exit_policy','T0_FIXED')} {r['delay']} min: {r['skipped']}" for r in out['runs'] if r['window']=='holdout' and r['bps']==5],'','## Data coverage','',* [f'- {s}: {v}' for s,v in out['coverage'].items()], '', 'Never enable real trade alerts on these results alone. Check missing data, sample sizes, out-of-sample and delay/cost sensitivity, then paper test.']
-    lines+=['','## v0.4 opening study', 'Legacy VWAP_ONLY includes a first-hour range midpoint and therefore is NOT an early opening strategy. Dynamic T1 exit has the same assumed notification delay as entry; hard stop remains. Existing conservative portfolio entry-before-exit ordering is unchanged. Opening study is separate long-only regular-session gap continuation/reversal; uses true historical 5m bars if available. No premarket, spread, halt feed, or complete S8 implementation. Fixed 2.5 gross R target is experimental, not resistance forecast. All periods are retrospective.',f"Opening status: {out.get('opening_status','NOT_RUN')}",f"Coverage: {out.get('opening_coverage',{})}",f"Excluded identities: {out.get('opening_excluded',{})}",'| Open window min | Delay min | Cost bps | Period | Trades | Mean R | PF | USD | Realized DD % |','|---:|---:|---:|---|---:|---:|---:|---:|---:|']
-    for r in out.get('opening_runs',[]):lines.append(f"| {r['width']} | {r['delay']} | {r['bps']} | {r['window']} | {r['n']} | {f(r['expectancy_r'])} | {f(r['pf'])} | {f(r['net_pnl'])} | {f(r['realized_drawdown_pct'])} |")
-    return '\n'.join(lines)+'\n' 
+    for r in out.get('runs',[]):lines.append(f"| {r['cohort']} | {r['gate']} | {r['delay']} | {r['bps']} | {r['window']} | {r['n']} | {f(r['expectancy_r'])} | {f(r['pf'])} | {f(r['net_pnl'])} | {f(r['realized_drawdown_pct'])} | {r['unresolved']} |")
+    lines+=['','## Premarket coverage',*[f'- {k}: {v}' for k,v in out.get('premarket_coverage',{}).items()],'','## New symbols',*[f'- {k}: {v}' for k,v in out.get('new_symbols',{}).items()],'','## Data coverage',*[f'- {k}: {v}' for k,v in out.get('coverage',{}).items()],'','## Early 15m regular-session replay using premarket snapshot',*[f"- {r['window']} delay {r['delay']} bps {r['bps']}: n={r['n']}, R={f(r['expectancy_r'])}, PF={f(r['pf'])}" for r in out.get('pre_open_runs',[])],'','## Crypto spot proxy',str(out.get('crypto_coverage',{})),*[f"- {r['mode']} {r['window']} delay {r['delay']} bps {r['bps']}: n={r['n']}, R={f(r['expectancy_r'])}, end BTC={f(r['end_btc'])}" for r in out.get('crypto_runs',[])],'','No automatic strategy promotion.']
+    return '\n'.join(lines)+'\n'
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--source',choices=['alpaca','yahoo','csv'],default='alpaca');p.add_argument('--days',type=int,default=1000);p.add_argument('--csv-dir',default='weekend_bars');p.add_argument('--out-dir',default='weekend_output');p.add_argument('--events');p.add_argument('--cutoff',default='2027-01-01T00:00:00Z');a=p.parse_args()
-    if not 90<=a.days<=1825:p.error('history days must be 90–1825')
-    end=utc(a.cutoff)
-    if a.source=='alpaca' and end>pd.Timestamp.now(tz='UTC')-pd.Timedelta(minutes=20):p.error('historical SIP cutoff must be at least 20 minutes old')
-    start=end-pd.Timedelta(days=a.days);ss=[s for s in sessions(start,end) if CAL.session_close(s)<=end];dest=Path(a.out_dir);dest.mkdir(parents=True,exist_ok=True);raw=Path(a.csv_dir);raw.mkdir(parents=True,exist_ok=True)
-    frames={};bars={};coverage={};events=event_windows(a.events)
-    # Only S1–S6 symbols are downloaded. C/D/F-only and leveraged execution tools are retained in the roster but not tested here.
-    for sym in ACTIVE:
+    p=argparse.ArgumentParser();p.add_argument('--source',choices=['alpaca','csv'],default='alpaca');p.add_argument('--days',type=int,default=1000);p.add_argument('--csv-dir',default='weekend_bars');p.add_argument('--out-dir',default='weekend_output');p.add_argument('--cutoff',default='2027-01-01T00:00:00Z');p.add_argument('--new-symbols',default='');p.add_argument('--skip-crypto',action='store_true');a=p.parse_args()
+    if not 90<=a.days<=1825:p.error('history days 90–1825')
+    end=utc(a.cutoff);start=end-pd.Timedelta(days=a.days)
+    if a.source=='alpaca' and end>pd.Timestamp.now(tz='UTC')-pd.Timedelta(minutes=20):p.error('historical SIP cutoff too recent')
+    extras=new_symbols(a.new_symbols);ss=[s for s in sessions(start,end) if CAL.session_close(s)<=end];dest=Path(a.out_dir);dest.mkdir(parents=True,exist_ok=True);rawdir=Path(a.csv_dir)
+    frames={};bars={};coverage={};pre={};new={};mt={};pre_open=[];pre_open_bars={}
+    out={'research_only':True,'research_version':'0.5','source':a.source,'cutoff':str(end),'roster':POOL,'eligible':[],'coverage':coverage,'new_symbols':new,'runs':[],'premarket_coverage':{},'pre_open_runs':[],'crypto_runs':[],'status':'IN_PROGRESS'}
+    def save():
+        out['requests']=dict(API_CALLS);(dest/'report.json').write_text(json.dumps(out,indent=2,allow_nan=False));(dest/'report.md').write_text(report_md(out))
+    for sym in ACTIVE+extras:
         try:
-            path=raw/f'{sym}_15m.csv'
-            if a.source=='csv':d=validate_bars(pd.read_csv(path,index_col=0))
-            else:
-                d=(fetch_alpaca if a.source=='alpaca' else fetch_yahoo)(sym,start,end);d.to_csv(path)
-            d,missing=regular(d,ss); days=d.session.nunique();coverage[sym]={'complete_sessions':int(days),'missing_after_first':len(missing),'first':d.session.iloc[0],'last':d.session.iloc[-1]}
-            if days<65 or (sym in INDEX and missing) or len(missing)>max(2,days*.03):coverage[sym]['excluded']='insufficient history or gaps';continue
-            bars[sym]=d;frames[sym]=features(d)
-        except Exception as e:coverage[sym]={'error':str(e)[:160]}
+            if sym in extras:
+                new[sym]={'status':'OBSERVE_ONLY','identity':asset_identity(sym) if a.source=='alpaca' else 'CSV identity unverified'}
+            d=fetch_alpaca(sym,start,end) if a.source=='alpaca' else validate_bars(pd.read_csv(rawdir/f'{sym}_15m.csv',index_col=0))
+            d=d.loc[(d.index>=start)&(d.index+MIN15<=end)];b,missing=regular(d,ss); days=b.session.nunique();coverage[sym]={'complete_sessions':int(days),'missing_after_first':len(missing),'first':b.session.iloc[0],'last':b.session.iloc[-1]}
+            if days<65 or (sym in INDEX and missing) or len(missing)>max(2,days*.03):
+                coverage[sym]['excluded']='insufficient history or gaps'
+                if sym in extras:new[sym]['status']='OBSERVE_ONLY_INSUFFICIENT_HISTORY'
+                continue
+            bars[sym]=b;frames[sym]=features(b);mt[sym]=mtf_features(b,*frames[sym]);pre[sym]=premarket_snapshots(d,frames[sym][0],ss)
+            out['premarket_coverage'][sym]={'observed':len(pre[sym]),'adequate':sum(x['adequate'] for x in pre[sym].values()),'extended_up':sum(x['adequate'] and x['last']-x['prior_close']>=x['atr'] for x in pre[sym].values())}
+            if sym in extras:new[sym].update({'status':'OBSERVE_ONLY_HISTORY_QUALIFIED','complete_sessions':int(days),'weekly_bars':len(mt[sym]['W'])})
+            if sym in OPEN_POOL and sym not in extras:
+                pre_open.extend({**c,'sym':sym} for c in pre_open_candidates(d,frames[sym][0],pre[sym],b));pre_open_bars[sym]={k:g for k,g in b.groupby('session')}
+        except Exception as e:
+            coverage[sym]={'error':str(e)[:160]}
+            bars.pop(sym,None);frames.pop(sym,None);mt.pop(sym,None);pre.pop(sym,None)
+            if sym in extras:new.setdefault(sym,{})['status']='BLOCKED_DATA_OR_IDENTITY'
         print(sym,coverage[sym],flush=True)
-    out={'research_only':True,'source':a.source,'cutoff':str(end),'roster':POOL,'eligible':list(frames),'coverage':coverage,'runs':[],'split':None,'event_windows':len(events)}
-    if not all(s in frames for s in INDEX):
-        out['status']='BLOCKED_MISSING_INDEX_OR_HISTORY';(dest/'report.json').write_text(json.dumps(out,indent=2));(dest/'report.md').write_text(report_md(out));raise SystemExit('Missing qualified market data; no usable backtest.')
-    dates=sorted(set(bars['SPY'].session)); dates=dates[55:]; split=next((i for i,s in enumerate(dates) if s>='2026-08-28'),len(dates))
-    if split<5 or len(dates)-split<5:
-        out['status']='BLOCKED_INSUFFICIENT_POST_WARMUP_HISTORY';(dest/'report.json').write_text(json.dumps(out,indent=2));(dest/'report.md').write_text(report_md(out));raise SystemExit('Insufficient chronological history after warmup')
-    out['split']=dates[split];candidates=candidate_rows(frames);flags,gaps,opening=guard_flags(bars,frames)
-    out['research_version']='0.4';out['validation_note']='Previously inspected 2026-08-28 onward; not untouched out-of-sample.'
-    out['candidate_count']=len(candidates);out['status']='DESCRIPTIVE_ONLY'
-    # Re-run actual portfolio selection with dynamic exit (not matched trade sums).
-    # Exit delay equals entry delay for T1. T0 uses preplanned stop/target orders.
-    for variant,policy in [('BASE','NONE'),('VWAP_ONLY','VWAP_ONLY'),('GUARDED','FULL')]:
-        for delay,bps in [(0,5),(15,5),(60,5),(15,15)]:
-            for ep in ('T0_FIXED','T1_H1_SAR'):
-                for name,ds in [('train',dates[:split]),('holdout',dates[split:])]:
-                    r=simulate(candidates,bars,frames,ds,delay,policy=='FULL',bps,flags,gaps,events,opening,guard_policy=policy,exit_policy=ep,exit_delay=delay if ep=='T1_H1_SAR' else 0)
-                    out['runs'].append({'variant':variant,'delay':delay,'bps':bps,'window':name,'exit_policy':ep,'exit_delay':delay if ep=='T1_H1_SAR' else 0,**r});print(name,variant,ep,delay,bps,r['n'],r['expectancy_r'],flush=True)
-    out['opening_runs']=[];out['opening_coverage']={};out['opening_excluded']=OPEN_EXCLUDED;op_bars={};op_candidates={w:[] for w in (5,15,30,60)}
-    cal_dates=[str(s.date()) for s in ss]
-    for sym in OPEN_POOL:
+    out['eligible']=[s for s in ACTIVE if s in frames]
+    if not all(s in frames for s in INDEX):out['status']='BLOCKED_MISSING_INDEX';save();return
+    dates=sorted(set(bars['SPY'].session))[55:];split=next((i for i,s in enumerate(dates) if s>='2026-08-28'),len(dates))
+    if split<5 or len(dates)-split<5:out['status']='BLOCKED_HISTORY';save();return
+    windows=[('train',dates[:split]),('holdout',dates[split:])];out['split']=dates[split]
+    all_candidates=candidate_rows(frames);candidates=[c for c in all_candidates if mtf_ready(c['at'],mt[c['sym']])];flags,gaps,opening=guard_flags(bars,frames);out['candidate_count']=len(candidates);out['before_common_warmup']=len(all_candidates)
+    # Only two established portfolio guards, 4 gates, 2 delay assumptions, and a cost stress.
+    for variant,policy in [('VWAP_ONLY','VWAP_ONLY'),('GUARDED','FULL')]:
+        for gate in ('BASE','MTF','PRE_HALF','BOTH'):
+            for delay,bps in [(15,5),(60,5),(15,15)]:
+                for window,ds in windows:
+                    r=simulate(candidates,bars,frames,ds,delay,policy=='FULL',bps,flags,gaps,[],opening,guard_policy=policy,exit_policy='T1_H1_SAR',exit_delay=delay,additional_gate=None if gate=='BASE' else extra_gate(gate,mt,pre))
+                    out['runs'].append({'cohort':variant,'gate':gate,'delay':delay,'bps':bps,'window':window,**r});print(variant,gate,delay,bps,window,r['n'],r['expectancy_r'],flush=True)
+    # Independent new-symbol replays; no selection by best parameter or admission based on P&L.
+    for sym in extras:
+        if sym not in frames:continue
+        cs=candidate_rows(frames,[sym]);common=[c for c in cs if mtf_ready(c['at'],mt[sym])];new[sym]['candidates']=len(cs);new[sym]['mtf_ready_candidates']=len(common)
+        for gate in ('BASE_ALL','BASE','MTF'):
+            for delay,bps in [(15,5),(60,5),(15,15)]:
+                for window,ds in windows:
+                    r=simulate(cs if gate=='BASE_ALL' else common,bars,frames,ds,delay,False,bps,flags,gaps,[],opening,guard_policy='VWAP_ONLY',exit_policy='T1_H1_SAR',exit_delay=delay,additional_gate=extra_gate(gate,mt,pre) if gate=='MTF' else None)
+                    out['runs'].append({'cohort':sym,'gate':gate,'delay':delay,'bps':bps,'window':window,**r})
+    # 15m opening proxy: reuses original opening replay with actual bar interval.
+    for delay,bps in [(0,5),(15,5),(60,5),(15,15)]:
+        for window,ds in windows:
+            r=opening_replay(pre_open,pre_open_bars,ds,delay,bps,step=MIN15);out['pre_open_runs'].append({'delay':delay,'bps':bps,'window':window,**r})
+    out['status']='DESCRIPTIVE_ONLY';save()
+    if not a.skip_crypto:
         try:
-            if a.source=='alpaca':raw5=fetch_alpaca(sym,start,end,'5Min')
-            elif a.source=='csv':raw5=validate_bars(pd.read_csv(raw/f'{sym}_5m.csv',index_col=0))
-            else:raise ValueError('historical 5m unavailable from this research source')
-            data=opening_sessions(raw5,ss); first=next(iter(data),None)
-            missing=sum(ds not in data for ds in cal_dates if first is not None and ds>=first)
-            out['opening_coverage'][sym]={'complete_sessions':len(data),'missing_after_first':missing,'first':first,'last':next(reversed(data),None)}
-            if len(data)<30 or missing>max(2,len(data)*.03):out['opening_coverage'][sym]['excluded']='insufficient complete 5m history';continue
-            op_bars[sym]=data
-            for w in op_candidates:op_candidates[w].extend({**c,'sym':sym} for c in opening_candidates(data,cal_dates,w))
-        except Exception as e:out['opening_coverage'][sym]={'error':str(e)[:160]}
-        print('opening 5m',sym,out['opening_coverage'][sym],flush=True)
-    out['opening_status']='DESCRIPTIVE_ONLY' if op_bars else 'BLOCKED_NO_QUALIFIED_5M_DATA'
-    if op_bars:
-        for w,cs in op_candidates.items():
-            for delay,bps in [(0,5),(5,5),(15,5),(15,15)]:
-                for name,ds in [('train',dates[:split]),('holdout',dates[split:])]:
-                    r=opening_replay(cs,op_bars,ds,delay,bps);date_set=set(ds)
-                    out['opening_runs'].append({'width':w,'delay':delay,'bps':bps,'window':name,'candidate_count':sum(c['session'] in date_set for c in cs),**r})
-                    print('opening',w,delay,bps,name,r['n'],r['expectancy_r'],flush=True)
-    (dest/'report.json').write_text(json.dumps(out,indent=2,allow_nan=False));(dest/'report.md').write_text(report_md(out));print('Research report written. No automatic promotion.')
+            d,missing=download_crypto(start,end) if a.source=='alpaca' else (validate_bars(pd.read_csv(rawdir/'ETHBTC_15m.csv',index_col=0)),[])
+            if not (d.index.to_series().diff().iloc[1:]==MIN15).all():raise ValueError('crypto missing intervals')
+            begin=d.index[0]+pd.Timedelta(days=60);finish=d.index[-1]+MIN15;split_c=pd.Timestamp('2026-08-28',tz='UTC')
+            if not begin<split_c<finish:raise ValueError('crypto history does not cover both windows')
+            ft=crypto_features(d);out['crypto_coverage']={'status':'SPOT_PROXY_ONLY','first':str(d.index[0]),'last':str(d.index[-1]),'bars':len(d),'missing_archives':missing,'BTC_hold':1.,'contract_validated':False,'requested_start':str(start),'requested_end':str(end),'continuous_days':len(d)/96}
+            for window,lo,hi in [('train',begin,split_c),('holdout',split_c,finish)]:
+                b=d.loc[(d.index>=lo)&(d.index+MIN15<=hi)];out['crypto_coverage'][f'ETH_hold_{window}']=float(b.Close.iloc[-1]/b.Open.iloc[0])*(1-.001)**2
+                for mode in ('BREAK20','DIV','BREAK_MTF'):
+                    for delay,bps in [(0,10),(15,10),(60,10),(15,25)]:
+                        r=crypto_study(d,delay,bps,mode,lo,hi,ft);out['crypto_runs'].append({'mode':mode,'delay':delay,'bps':bps,'window':window,**r});print('crypto',mode,delay,bps,window,r['n'],r['expectancy_r'],flush=True)
+        except Exception as e:out['crypto_coverage']={'status':'BLOCKED_OR_INCOMPLETE','reason':str(e)[:160]}
+    else:out['crypto_coverage']={'status':'SKIPPED'}
+    save()
 
 if __name__=='__main__':main()

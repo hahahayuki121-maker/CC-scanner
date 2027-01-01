@@ -146,4 +146,56 @@ class V04Tests(unittest.TestCase):
     def test_v04_opening_missing_bar_not_imputed(self):
         ds,d=self.opening_fixture();b=d[ds[-1]];ss=m.sessions(ds[-1],ds[-1]);self.assertFalse(m.opening_sessions(b.drop(b.index[2]),ss))
 
+class V05Tests(unittest.TestCase):
+    setUp=ResearchTests.setUp
+    def test_new_tickers(self):
+        self.assertEqual(m.new_symbols('NVDA, xyz XYZ, Ab-C'),['XYZ','AB-C'])
+        for bad in ('../../foo','A;B',','.join('X'+str(x) for x in range(11))):
+            with self.assertRaises(ValueError):m.new_symbols(bad)
+    def fixture_mtf(self):
+        t=self.t
+        row={'MOM':1.,'P1_DIR':1,'SAR_DIR':1,'MOM_STATE':'BULL_STRONG'}
+        return {k:pd.DataFrame([row],index=[t]) for k in ('W','D','4H','1H','15m')}
+    def test_mtf_no_future(self):
+        mt=self.fixture_mtf();mt['W'].index=[self.t+m.MIN15]
+        self.assertEqual(m.mtf_entry_check(self.c,self.t,mt),(False,'mtf_warmup'))
+    def test_mtf_rebound_allows_bear_week(self):
+        mt=self.fixture_mtf();mt['W'].iloc[0]=[-1.,-1,-1,'BEAR_STRONG'];mt['D'].iloc[0]=[-1.,-1,-1,'BEAR_WEAK'];mt['4H'].iloc[0]=[-1.,-1,-1,'BEAR_WEAK']
+        self.assertFalse(m.mtf_entry_check(self.c,self.t,mt)[0]);self.assertTrue(m.mtf_entry_check({**self.c,'strategy':'S2'},self.t,mt)[0])
+    def test_mtf_h1_reversal(self):
+        mt=self.fixture_mtf();mt['1H'].loc[self.t,'SAR_DIR']=-1
+        self.assertEqual(m.mtf_entry_check(self.c,self.t,mt),(False,'mtf_hour_reversed'))
+    def test_pre_risk_no_unknown_hard_block(self):
+        self.assertEqual(m.extra_gate('PRE_HALF',{},{})(self.c,self.t,100),(1.,'pre_unknown_observe'))
+    def test_pre_risk_half(self):
+        s={'adequate':True,'atr':2.,'last':103.,'prior_close':100.,'high':104.,'low':100.}
+        self.assertEqual(m.premarket_risk(self.c,104.,s),'EXTENDED');self.assertEqual(m.premarket_risk(self.c,101.,s),'NORMAL')
+        self.assertEqual(m.extra_gate('PRE_HALF',{}, {'NVDA':{self.c['session']:s}})(self.c,self.t,104.),(.5,'pre_extended_half'))
+    def test_snapshot_excludes_future(self):
+        ss=m.sessions('2026-01-02','2026-06-30');days=[str(s.date()) for s in ss]
+        day=pd.DataFrame({'Close':100.,'ATR':2.},index=days);pieces=[]
+        for ds in days:
+            lo,cut,op=m.pre_bounds(ds);idx=pd.date_range(lo,cut,freq='15min',inclusive='left');pieces.append(pd.DataFrame({'Open':100.,'High':104.,'Low':99.,'Close':103.,'Volume':10000.},index=idx))
+        raw=pd.concat(pieces);out=m.premarket_snapshots(raw,day,ss);ds=days[-1];self.assertTrue(out[ds]['adequate']);lo,cut,op=m.pre_bounds(ds)
+        raw.loc[cut]=[999.,999.,999.,999.,1e10]
+        self.assertEqual(m.premarket_snapshots(raw,day,ss)[ds],out[ds])
+    def test_additional_gate_scale(self):
+        self.bars['NVDA'].loc[self.t,'High']=107
+        x=m.simulate([self.c],self.bars,{},self.dates,0,False,5,self.flags,self.gaps,[],self.opening)
+        y=m.simulate([self.c],self.bars,{},self.dates,0,False,5,self.flags,self.gaps,[],self.opening,additional_gate=lambda c,t,x:(.5,'half'))
+        self.assertGreater(x['trades'][0]['qty'],y['trades'][0]['qty']);self.assertEqual(y['skipped']['half'],1)
+    def test_archive_timestamp_units(self):
+        import zipfile,io
+        x=io.BytesIO()
+        with zipfile.ZipFile(x,'w') as z:z.writestr('bars.csv','1735688700000,1,2,1,1,3\n1735689600000000,1,2,1,1,3\n')
+        d=m.archive_frame(x.getvalue());self.assertEqual(d.index[1]-d.index[0],m.MIN15)
+    def test_crypto_pivot_no_future(self):
+        idx=pd.date_range('2026-01-01',periods=600,freq='15min',tz='UTC');c=1+np.sin(np.arange(600)/15)*.1
+        d=pd.DataFrame({'Open':c,'High':c+.01,'Low':c-.01,'Close':c,'Volume':100.},index=idx)
+        full,_=m.crypto_features(d);part,_=m.crypto_features(d.iloc[:500]);pd.testing.assert_series_equal(full.DIV.iloc[:500],part.DIV);pd.testing.assert_series_equal(full.HIDDEN_DIV.iloc[:500],part.HIDDEN_DIV)
+    def test_15m_replay_interval(self):
+        b={s:g for s,g in self.b.groupby('session')};c={**self.c,'risk':2.,'rvol':3.}
+        r=m.opening_replay([c],{'NVDA':b},self.dates,0,5,step=m.MIN15)
+        self.assertEqual(r['n'],1);self.assertEqual(pd.Timestamp(r['trades'][0]['exit_at']),m.CAL.session_close(pd.Timestamp(self.dates[0])))
+
 if __name__=='__main__':unittest.main(verbosity=2)
