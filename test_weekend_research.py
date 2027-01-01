@@ -1,0 +1,63 @@
+import unittest
+import numpy as np
+import pandas as pd
+import cc_weekend_research as m
+
+class ResearchTests(unittest.TestCase):
+    def setUp(self):
+        self.ss=m.sessions('2026-12-28','2026-12-31')
+        grids=[m.session_grid(s) for s in self.ss]
+        idx=grids[0].append(grids[1:]);self.raw=pd.DataFrame({'Open':100.,'High':100.1,'Low':99.9,'Close':100.,'Volume':1000.},index=idx)
+        self.b,_=m.regular(self.raw,self.ss)
+        self.t=grids[0][4];self.dates=sorted(set(self.b.session));self.bars={s:self.b.copy() for s in ['SPY','QQQ','NVDA','AVGO','SOXX']}
+        self.c={'sym':'NVDA','strategy':'S1','side':'LONG','at':self.t,'session':self.dates[0],'ref':100.,'atr':2.,'stop':98.,'target':106.}
+        self.flags={(s,t):False for s in m.INDEX for t in idx};self.gaps={(s,d):False for s in self.bars for d in self.dates};self.opening={(s,t):(99.,99.) for s in self.bars for t in idx}
+    def run_sim(self,c=None,delay=0,guard=True,events=()):
+        return m.simulate([self.c] if c is None else c,self.bars,{},self.dates,delay,guard,5,self.flags,self.gaps,events,self.opening)
+    def test_roster(self):self.assertEqual(len(m.POOL),41);self.assertNotIn('VRT',m.POOL);self.assertEqual(len(m.ACTIVE),27)
+    def test_holiday(self):self.assertEqual(str(m.sessions('2027-01-01','2027-01-04')[0].date()),'2027-01-04')
+    def test_bad_ohlc(self):
+        bad=self.raw.copy();bad.iloc[0,3]=120
+        with self.assertRaises(ValueError):m.validate_bars(bad)
+    def test_incomplete_session(self):
+        b,missing=m.regular(self.raw.drop(self.raw.index[30]),self.ss)
+        self.assertEqual(missing,[self.dates[1]]);self.assertNotIn(self.dates[1],set(b.session))
+    def test_gap_stop(self):
+        p={'stop':98,'target':106,'side':'LONG'};r=pd.Series({'Open':95,'High':99,'Low':94})
+        self.assertEqual(m.exit_on_bar(p,r,5),(95.,'STOP_GAP'))
+    def test_short_gap(self):
+        p={'stop':102,'target':94,'side':'SHORT'};r=pd.Series({'Open':104,'High':105,'Low':99})
+        self.assertEqual(m.exit_on_bar(p,r,5),(104.,'STOP_GAP'))
+    def test_same_bar_stop_priority(self):
+        p={'stop':98,'target':106,'side':'LONG'};r=pd.Series({'Open':100,'High':107,'Low':97})
+        self.assertEqual(m.exit_on_bar(p,r,5),(98,'STOP'))
+    def test_entry_then_target_before_later_stop(self):
+        self.bars['NVDA'].loc[self.t,'High']=107
+        self.bars['NVDA'].loc[self.t+m.MIN15,'Low']=90
+        r=self.run_sim();self.assertEqual(r['n'],1);self.assertEqual(r['trades'][0]['reason'],'TARGET')
+    def test_pre_entry_low_ignored(self):
+        self.bars['NVDA'].loc[self.t-m.MIN15,'Low']=90
+        self.bars['NVDA'].loc[self.t+m.MIN15,'High']=107
+        r=self.run_sim();self.assertEqual(r['trades'][0]['reason'],'TARGET')
+    def test_opening_lock(self):
+        c={**self.c,'at':self.b.index[0]};r=self.run_sim([c]);self.assertEqual(r['n'],0);self.assertEqual(r['skipped']['opening_lock'],1)
+    def test_market_shock(self):
+        self.flags[('QQQ',self.t)]=True;r=self.run_sim();self.assertEqual(r['n'],0);self.assertEqual(self.run_sim(guard=False)['n'],1)
+    def test_event_lock(self):self.assertEqual(self.run_sim(events=[(self.t-m.MIN15,self.t+m.MIN15)])['n'],0)
+    def test_opening_reversal(self):
+        self.opening[('NVDA',self.t)]=(101.,99.);self.assertEqual(self.run_sim()['skipped']['opening_reversal_or_unknown'],1)
+    def test_delayed_bad_price(self):
+        self.bars['NVDA'].loc[self.t+4*m.MIN15,'Open']=103
+        self.assertEqual(self.run_sim(delay=60)['n'],0)
+    def test_group_conflict(self):
+        c={**self.c,'sym':'AVGO'};r=self.run_sim([self.c,c]);self.assertEqual(r['n'],1)
+    def test_no_fake_close_on_missing_bar(self):
+        self.bars['NVDA']=self.bars['NVDA'].drop(self.t+m.MIN15);r=self.run_sim();self.assertTrue(r['halted']);self.assertEqual(r['unresolved'],1)
+    def test_cost_monotonic(self):self.assertGreater(m.risk_quality(100,98,106,'LONG',5)[1],m.risk_quality(100,98,106,'LONG',30)[1])
+    def test_features(self):
+        ss=m.sessions('2026-01-02','2026-04-30'); gs=[m.session_grid(s) for s in ss];idx=gs[0].append(gs[1:]);v=100+np.arange(len(idx))*.01+np.sin(np.arange(len(idx))/8)*.2
+        raw=pd.DataFrame({'Open':v,'High':v+.3,'Low':v-.3,'Close':v+.05,'Volume':1000.},index=idx)
+        b,_=m.regular(raw,ss);d,h=m.features(b);self.assertEqual(len(d),len(ss));self.assertTrue(h.index.is_monotonic_increasing);self.assertTrue(np.isfinite(h.MOM.iloc[-1]));self.assertEqual(m.last_daily(d,d.index[-1]).name,d.index[-2]);self.assertIsInstance(m.candidate_rows({'NVDA':(d,h)}),list)
+        flags,gaps,opening=m.guard_flags({s:b for s in m.INDEX},{s:(d,h) for s in m.INDEX});self.assertTrue(flags);self.assertTrue(opening)
+
+if __name__=='__main__':unittest.main(verbosity=2)
