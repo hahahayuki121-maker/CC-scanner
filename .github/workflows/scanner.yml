@@ -1,9 +1,23 @@
-name: CC Market Scanner v9.8
+name: CC Market Scanner v9.8.7
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '1-56/5 * * * *'
+
   workflow_dispatch:
+    inputs:
+      telegram_test_only:
+        description: '只測試 Telegram，不掃描股票'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cc-scanner-production
+  cancel-in-progress: false
 
 jobs:
   scan:
@@ -19,13 +33,14 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Restore Multi-Cache (Cooling + Forward Test)
+      - name: Restore Multi-Cache
+        if: ${{ !inputs.telegram_test_only }}
         uses: actions/cache/restore@v4
         with:
           path: |
             /tmp/cc_cache.json
             /tmp/cc_forward_log.json
-          key: cc-scanner-v9.8-data-${{ github.run_id }}
+          key: cc-scanner-v9.8-data-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             cc-scanner-v9.8-data-
             cc-scanner-v9.5-data-
@@ -38,9 +53,12 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install requests pandas numpy ta yfinance pytz
+          python -m pip install requests pandas numpy ta yfinance pytz
 
-      - name: Run scanner
+      - name: Check Python syntax
+        run: python -m py_compile scanner.py
+
+      - name: Run scanner or Telegram test
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
@@ -49,13 +67,34 @@ jobs:
           FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
           ACCOUNT_BAL: ${{ secrets.ACCOUNT_BAL }}
           EXTRA_VCP: ${{ secrets.EXTRA_VCP }}
-        run: python scanner.py
+          TG_TEST_ONLY: ${{ inputs.telegram_test_only }}
+          PYTHONUNBUFFERED: '1'
+
+        run: |
+          if [ "$TG_TEST_ONLY" = "true" ]; then
+            python - <<'PY'
+          from scanner import send_tg, tw_time
+
+          msg = (
+              "✅ *CC Scanner Telegram 測試成功*\n"
+              "📡 GitHub Actions 連線測試\n"
+              "📊 Markdown 格式測試：`NVDA` / `SOXX`\n"
+              f"⏰ {tw_time()} TWN\n"
+              "此訊息不是交易訊號"
+          )
+
+          if not send_tg(msg):
+              raise SystemExit("Telegram 發送失敗，請查看 Log")
+          PY
+          else
+            python scanner.py
+          fi
 
       - name: Save Multi-Cache
+        if: ${{ success() && !inputs.telegram_test_only }}
         uses: actions/cache/save@v4
-        if: always()
         with:
           path: |
             /tmp/cc_cache.json
             /tmp/cc_forward_log.json
-          key: cc-scanner-v9.8-data-${{ github.run_id }}
+          key: cc-scanner-v9.8-data-${{ github.run_id }}-${{ github.run_attempt }}
