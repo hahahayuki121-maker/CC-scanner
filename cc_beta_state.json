@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "version": "10.0-beta.1",
+  "cursor": null,
+  "seen": {},
+  "outbox": {},
+  "delivered": {},
+  "reviews": {},
+  "portfolios": {
+    "VWAP_BASE": {
+      "balance": 5000.0,
+      "positions": {},
+      "pending": {},
+      "trades": [],
+      "last_exit": {},
+      "daily": {},
+      "skips": {}
+    },
+    "VWAP_MTF": {
+      "balance": 5000.0,
+      "positions": {},
+      "pending": {},
+      "trades": [],
+      "last_exit": {},
+      "daily": {},
+      "skips": {}
+    },
+    "GUARDED_BASE": {
+      "balance": 5000.0,
+      "positions": {},
+      "pending": {},
+      "trades": [],
+      "last_exit": {},
+      "daily": {},
+      "skips": {}
+    }
+  },
+  "crypto": {},
+  "last_run": null
+}

@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "fixed": [
+    "NVDA",
+    "AVGO",
+    "GOOGL",
+    "ANET",
+    "ASML",
+    "TSM",
+    "TXN",
+    "ETN",
+    "AEP",
+    "ISRG",
+    "TMO",
+    "DHR",
+    "AMGN",
+    "BRK.B",
+    "AMD",
+    "MU",
+    "ARM",
+    "TSLA",
+    "PLTR",
+    "CRDO",
+    "ALAB",
+    "TER",
+    "ASX",
+    "CRL",
+    "INTC",
+    "AEHR",
+    "ANT",
+    "SPCX",
+    "AGLT",
+    "CRCL",
+    "BTI",
+    "QQQ",
+    "SPY",
+    "SOXX",
+    "SOXS",
+    "SQQQ",
+    "00662",
+    "BTC",
+    "AXTI",
+    "WOLF",
+    "NVTS"
+  ],
+  "extras": {
+    "PAYS": {
+      "added_at": "2027-01-01T14:36:40+00:00",
+      "status": "OBSERVE_ONLY",
+      "source": "imported_v05_report_not_article_date"
+    },
+    "NET": {
+      "added_at": "2027-01-01T14:36:40+00:00",
+      "status": "OBSERVE_ONLY",
+      "source": "imported_v05_report_not_article_date"
+    },
+    "SAIL": {
+      "added_at": "2027-01-01T14:36:40+00:00",
+      "status": "OBSERVE_ONLY",
+      "source": "imported_v05_report_not_article_date"
+    },
+    "FFIV": {
+      "added_at": "2027-01-01T14:36:40+00:00",
+      "status": "OBSERVE_ONLY",
+      "source": "imported_v05_report_not_article_date"
+    },
+    "OKTA": {
+      "added_at": "2027-01-01T14:36:40+00:00",
+      "status": "OBSERVE_ONLY",
+      "source": "imported_v05_report_not_article_date"
+    },
+    "ZETA": {
+      "added_at": "2027-01-01T14:36:40+00:00",
+      "status": "OBSERVE_ONLY",
+      "source": "imported_v05_report_not_article_date"
+    },
+    "FROG": {
+      "added_at": "2027-01-01T14:36:40+00:00",
+      "status": "OBSERVE_ONLY",
+      "source": "imported_v05_report_not_article_date"
+    },
+    "MANH": {
+      "added_at": "2027-01-01T14:36:40+00:00",
+      "status": "OBSERVE_ONLY",
+      "source": "imported_v05_report_not_article_date"
+    },
+    "SHOP": {
+      "added_at": "2027-01-01T14:36:40+00:00",
+      "status": "OBSERVE_ONLY",
+      "source": "imported_v05_report_not_article_date"
+    },
+    "AMZN": {
+      "added_at": "2027-01-01T14:36:40+00:00",
+      "status": "OBSERVE_ONLY",
+      "source": "imported_v05_report_not_article_date"
+    }
+  }
+}
