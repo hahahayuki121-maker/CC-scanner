@@ -1,100 +1,91 @@
-name: CC Market Scanner v9.8.7
-
+name: CC Scanner v10.0 Beta (paper only)
 on:
-  schedule:
-    - cron: '1-56/5 * * * *'
-
   workflow_dispatch:
     inputs:
-      telegram_test_only:
-        description: '只測試 Telegram，不掃描股票'
+      mode:
+        type: choice
+        options: [scan, review, weekly, history]
+        default: scan
+        description: 'scan: paper; review: add stocks; weekly: report; history: refresh 30/90-day replay'
+      new_symbols:
+        type: string
         required: false
-        type: boolean
-        default: false
-
+        default: ''
+        description: 'Add up to 10 US symbols permanently (public repo); no private holdings'
+  schedule:
+    - cron: '50 * * * *'
+    - cron: '5 13-15 * * 1-5'
+    - cron: '20 20,21 * * 1-5'
 permissions:
-  contents: read
-
+  contents: write
 concurrency:
-  group: cc-scanner-production
+  group: cc-v10-beta-state
   cancel-in-progress: false
-
 jobs:
-  scan:
+  scanner:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.CC_BETA_ENABLED == 'true')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-
+    timeout-minutes: 40
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      - name: Restore Multi-Cache
-        if: ${{ !inputs.telegram_test_only }}
-        uses: actions/cache/restore@v4
-        with:
-          path: |
-            /tmp/cc_cache.json
-            /tmp/cc_forward_log.json
-          key: cc-scanner-v9.8-data-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            cc-scanner-v9.8-data-
-            cc-scanner-v9.5-data-
-
-      - name: Cache pip
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
-
-      - name: Install dependencies
+      - name: Install pinned runtime ranges
+        run: python -m pip install 'numpy>=1.26,<3' 'pandas>=2.2,<3' 'exchange-calendars>=4.5,<5' 'requests>=2.31,<3'
+      - name: Validate code and state
         run: |
-          python -m pip install requests pandas numpy ta yfinance pytz
-
-      - name: Check Python syntax
-        run: python -m py_compile scanner.py
-
-      - name: Run scanner or Telegram test
+          python -m py_compile scanner.py cc_weekend_research.py
+          python -m unittest -q test_scanner_beta
+      - name: Scan or review (no orders)
+        env:
+          ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
+          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
+          MODE: ${{ inputs.mode || 'scan' }}
+          NEW_SYMBOLS: ${{ inputs.new_symbols || '' }}
+          EVENT_NAME: ${{ github.event_name }}
+          PYTHONUNBUFFERED: '1'
+        run: |
+          args=(--mode "$MODE" --new-symbols "$NEW_SYMBOLS")
+          if [ "$EVENT_NAME" = schedule ]; then args+=(--scheduled); fi
+          python scanner.py "${args[@]}"
+      - name: Persist paper state before notification
+        run: |
+          git config user.name 'cc-scanner[bot]'
+          git config user.email 'cc-scanner[bot]@users.noreply.github.com'
+          git add cc_beta_state.json cc_watchlist.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'CC paper state update [skip ci]'
+            git push origin HEAD:main
+          fi
+      - name: Telegram delivery (retry pending on next run)
+        id: delivery
+        continue-on-error: true
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-          ALPACA_KEY: ${{ secrets.ALPACA_KEY }}
-          ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
-          FMP_API_KEY: ${{ secrets.FMP_API_KEY }}
-          ACCOUNT_BAL: ${{ secrets.ACCOUNT_BAL }}
-          EXTRA_VCP: ${{ secrets.EXTRA_VCP }}
-          TG_TEST_ONLY: ${{ inputs.telegram_test_only }}
-          PYTHONUNBUFFERED: '1'
-
+        run: python scanner.py --mode deliver
+      - name: Persist delivery acknowledgements
         run: |
-          if [ "$TG_TEST_ONLY" = "true" ]; then
-            python - <<'PY'
-          from scanner import send_tg, tw_time
-
-          msg = (
-              "✅ *CC Scanner Telegram 測試成功*\n"
-              "📡 GitHub Actions 連線測試\n"
-              "📊 Markdown 格式測試：`NVDA` / `SOXX`\n"
-              f"⏰ {tw_time()} TWN\n"
-              "此訊息不是交易訊號"
-          )
-
-          if not send_tg(msg):
-              raise SystemExit("Telegram 發送失敗，請查看 Log")
-          PY
-          else
-            python scanner.py
+          git add cc_beta_state.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'CC notification acknowledgements [skip ci]'
+            git push origin HEAD:main
           fi
-
-      - name: Save Multi-Cache
-        if: ${{ success() && !inputs.telegram_test_only }}
-        uses: actions/cache/save@v4
-        with:
-          path: |
-            /tmp/cc_cache.json
-            /tmp/cc_forward_log.json
-          key: cc-scanner-v9.8-data-${{ github.run_id }}-${{ github.run_attempt }}
+          if [ '${{ steps.delivery.outcome }}' != success ]; then
+            echo 'Telegram delivery incomplete; retained outbox.' >&2
+            exit 1
+          fi
+      - name: Check scan health after saving notifications
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          s=json.loads(Path('cc_beta_state.json').read_text())
+          a=s.get('last_attempt',{})
+          print(a)
+          if a.get('status')=='FAILED': raise SystemExit('market scan failed; no new paper trades were saved')
+          PY
