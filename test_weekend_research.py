@@ -109,4 +109,41 @@ class MTFTests(unittest.TestCase):
         mt=self.setup_mtf();end=m.CAL.session_open(self.ss[0])+pd.Timedelta(hours=4);mt['4H'].loc[end,'SAR_FLIP_DOWN']=True
         self.assertFalse(m.exit_signal('T2_H4_SAR','LONG',mt,end-m.MIN15,self.t));self.assertTrue(m.exit_signal('T2_H4_SAR','LONG',mt,end,self.t,end-m.MIN15))
 
+class V04Tests(unittest.TestCase):
+    setUp=ResearchTests.setUp
+    def dynamic(self,delay):
+        end=self.t+4*m.MIN15
+        hour=pd.DataFrame({'SAR_FLIP_DOWN':[False,True],'SAR_FLIP_UP':[False,False]},index=[self.t,end])
+        frames={'NVDA':(None,hour)}
+        return m.simulate([self.c],self.bars,frames,self.dates,0,False,5,self.flags,self.gaps,[],self.opening,exit_policy='T1_H1_SAR',exit_delay=delay)
+    def test_v04_dynamic_exit_and_delay(self):
+        for delay in (0,15,60):
+            r=self.dynamic(delay);self.assertEqual(r['n'],1);t=r['trades'][0];self.assertEqual(t['reason'],'SIGNAL_EXIT');self.assertEqual(pd.Timestamp(t['exit_at']),self.t+4*m.MIN15+pd.Timedelta(minutes=delay))
+    def test_v04_stop_before_delayed_exit(self):
+        self.bars['NVDA'].loc[self.t+5*m.MIN15,'Low']=97
+        self.assertEqual(self.dynamic(60)['trades'][0]['reason'],'STOP')
+    def test_v04_target_not_cap_dynamic(self):
+        self.bars['NVDA'].loc[self.t,'High']=107
+        self.assertEqual(self.dynamic(0)['trades'][0]['reason'],'SIGNAL_EXIT')
+    def opening_fixture(self):
+        ss=m.sessions('2026-09-01','2026-10-15');ds=[str(s.date()) for s in ss]; data={}
+        for s in ss:
+            ix=pd.date_range(m.CAL.session_open(s),m.CAL.session_close(s),freq='5min',inclusive='left');data[str(s.date())]=pd.DataFrame({'Open':100.,'High':100.2,'Low':99.8,'Close':100.,'Volume':1000.},index=ix)
+        return ds,data
+    def test_v04_opening_no_future_volume(self):
+        ds,d=self.opening_fixture(); b=d[ds[-1]];t=b.index[0];b.loc[t,['Open','High','Low','Close','Volume']]=[102.,103.,101.9,102.95,4000.]
+        c=m.opening_candidates(d,ds,5);self.assertEqual(len(c),1);self.assertEqual(c[0]['at'],t+m.MIN5);self.assertEqual(c[0]['strategy'],'OPEN_CONT')
+        b.loc[b.index[1],'Volume']=1e8;self.assertEqual(c,m.opening_candidates(d,ds,5))
+    def test_v04_opening_reversal(self):
+        ds,d=self.opening_fixture();b=d[ds[-1]];b.iloc[0]=[97.,99.,96.9,98.9,4000.]
+        c=m.opening_candidates(d,ds,5);self.assertEqual(c[0]['strategy'],'OPEN_REV')
+    def test_v04_opening_exits_same_day(self):
+        ds,d=self.opening_fixture();b=d[ds[-1]];t=b.index[1];c={'sym':'NVDA','session':ds[-1],'at':t,'ref':100.,'stop':99.,'target':103.,'risk':1.,'rvol':3.,'strategy':'OPEN_CONT'}
+        r=m.opening_replay([c],{'NVDA':d},ds[-1:],0,5);self.assertEqual(r['n'],1);self.assertEqual(r['trades'][0]['reason'],'EOD');self.assertEqual(pd.Timestamp(r['trades'][0]['exit_at']),b.index[-1]+m.MIN5)
+    def test_v04_opening_same_bar_stop_first(self):
+        ds,d=self.opening_fixture();b=d[ds[-1]];t=b.index[1];c={'sym':'NVDA','session':ds[-1],'at':t,'ref':100.,'stop':99.,'target':103.,'risk':1.,'rvol':3.,'strategy':'OPEN_CONT'};b.loc[t,['Low','High']]=[98.,104.]
+        r=m.opening_replay([c],{'NVDA':d},ds[-1:],0,5);self.assertEqual(r['trades'][0]['reason'],'STOP')
+    def test_v04_opening_missing_bar_not_imputed(self):
+        ds,d=self.opening_fixture();b=d[ds[-1]];ss=m.sessions(ds[-1],ds[-1]);self.assertFalse(m.opening_sessions(b.drop(b.index[2]),ss))
+
 if __name__=='__main__':unittest.main(verbosity=2)

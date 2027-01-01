@@ -156,10 +156,10 @@ def regular(d,ss):
     if not good: raise ValueError('no complete regular sessions')
     return pd.concat(good),absent
 
-def fetch_alpaca(sym,start,end):
+def fetch_alpaca(sym,start,end,timeframe="15Min"):
     key=os.environ.get('ALPACA_KEY',''); secret=os.environ.get('ALPACA_SECRET','')
     if not key or not secret: raise ValueError('missing Alpaca secrets')
-    p={'timeframe':'15Min','start':start.isoformat(),'end':end.isoformat(),'feed':'sip','adjustment':'split','limit':10000,'sort':'asc'}
+    p={'timeframe':timeframe,'start':start.isoformat(),'end':end.isoformat(),'feed':'sip','adjustment':'split','limit':10000,'sort':'asc'}
     headers={'APCA-API-KEY-ID':key,'APCA-API-SECRET-KEY':secret}; out=[]; seen=set()
     for _ in range(100):
         for retry in range(3):
@@ -299,7 +299,8 @@ def exit_on_bar(pos,row,bps):
     if (h>=t if long else l<=t): return t,'TARGET'
     return None
 
-def simulate(candidates,bars,frames,dates,delay,protected,bps,flags,gaps,events,opening=None, rr_floor=None, guard_policy=None):
+def simulate(candidates,bars,frames,dates,delay,protected,bps,flags,gaps,events,opening=None, rr_floor=None, guard_policy=None, exit_policy="T0_FIXED", exit_delay=0):
+    if exit_policy not in {"T0_FIXED","T1_H1_SAR"} or exit_delay<0:raise ValueError("invalid exit configuration")
     # Independent experimental guard profiles; legacy defaults unchanged.
     policy=guard_policy or ("FULL" if protected else "NONE")
     if policy not in {"NONE","FULL","SHOCK_HALF","VWAP_ONLY"}:raise ValueError("invalid guard policy")
@@ -324,6 +325,7 @@ def simulate(candidates,bars,frames,dates,delay,protected,bps,flags,gaps,events,
         fees=(p['entry']+x)*bps/10000+(p['entry']*.03*days/365 if sign==-1 else 0)
         pnl=(sign*(x-p['entry'])-fees)*p['qty']; balance+=pnl;peak=max(peak,balance);dd=max(dd,(peak-balance)/peak)
         trades.append({'sym':p['sym'],'strategy':p['strategy'],'side':p['side'],'entry_at':str(p['entry_at']),'exit_at':str(t),'entry':p['entry'],'exit':x,'qty':p['qty'],'initial_stop':p['stop'],'initial_target':p['target'],'net_r':pnl/(p['risk']*p['qty']),'pnl':pnl,'reason':reason})
+    previous_t=None
     for t,row in timeline.iterrows():
         s=row.session
         # Unknown bar path: do not silently jump over data holes or invent an exit.
@@ -365,12 +367,23 @@ def simulate(candidates,bars,frames,dates,delay,protected,bps,flags,gaps,events,
             if qty<=0:skipped['position_size']+=1;continue
             active[sym]={**c,'entry':x,'entry_at':t,'entry_session':s,'risk':risk,'qty':qty};daily_count[s]+=1
         for sym,p in list(active.items()):
-            b=bars[sym].loc[t]; result=exit_on_bar(p,b,bps)
+            b=bars[sym].loc[t]; exit_at=t+MIN15
+            if exit_policy=='T0_FIXED':result=exit_on_bar(p,b,bps)
+            else:
+                long=p['side']=='LONG'; o=float(b.Open); result=None
+                if (o<=p['stop'] if long else o>=p['stop']):result=(o,'STOP_GAP');exit_at=t
+                else:
+                    h=asof_row(frames[sym][1],t)
+                    if t>p['entry_at'] and h is not None and max(p['entry_at'],previous_t if previous_t is not None else p['entry_at'])<h.name<=t and bool(h['SAR_FLIP_DOWN' if long else 'SAR_FLIP_UP']):
+                        p.setdefault('exit_due',h.name+pd.Timedelta(minutes=exit_delay))
+                    if 'exit_due' in p and t>=p['exit_due']:result=(o,'SIGNAL_EXIT');exit_at=t
+                    elif (b.Low<=p['stop'] if long else b.High>=p['stop']):result=(p['stop'],'STOP')
             limit=5 if p['side']=='SHORT' else 7 if sym in B else 10
             end_session=t+MIN15==CAL.session_close(pd.Timestamp(s))
             if result is None and end_session and (rank[s]-rank[p['entry_session']]+1>=limit or s==used_dates[-1]):result=(float(b.Close),'TIME' if s!=used_dates[-1] else 'WINDOW_END')
             if result:
-                close(p,result[0],t+MIN15,result[1]);last_exit[sym]=t+MIN15;del active[sym]
+                close(p,result[0],exit_at,result[1]);last_exit[sym]=exit_at;del active[sym]
+        previous_t=t
     vals=[p['net_r'] for p in trades]; wins=[x for x in vals if x>0]; losses=[x for x in vals if x<0]
     by={}
     for kind in sorted({x['strategy'] for x in trades}):
@@ -484,15 +497,86 @@ def paired_summary(trades):
     rs=[x['net_r'] for x in trades]; wins=[x for x in rs if x>0];loss=[x for x in rs if x<0]
     return {'n':len(rs),'expectancy_r':float(np.mean(rs)) if rs else None,'win_rate':len(wins)/len(rs) if rs else None,'pf':sum(wins)/-sum(loss) if loss else None,'mean_giveback_r_lower_bound':float(np.mean([x['giveback_r_lower_bound'] for x in trades])) if rs else None}
 
+# v0.4: independent, regular-session early opening experiment. Not live S8.
+OPEN_POOL='CRL AXTI NVTS CRCL AEHR TSLA PLTR CRDO ALAB ARM'.split()
+OPEN_EXCLUDED={'WOLF':'restructuring history needs identity/adjustment audit','ANT':'provider identity not verified','SPCX':'provider identity not verified','AGLT':'provider identity not verified'}
+MIN5=pd.Timedelta(minutes=5)
+
+def opening_sessions(raw,ss):
+    out={}
+    for s in ss:
+        ix=pd.date_range(CAL.session_open(s),CAL.session_close(s),freq='5min',inclusive='left')
+        b=raw.reindex(ix)
+        if not b.isna().any().any():out[str(s.date())]=b
+    return out
+
+def opening_candidates(days,calendar_dates,width):
+    if width not in (5,15,30,60):raise ValueError('unsupported opening width')
+    n=width//5; history=[]; result=[]; prev_date=None
+    for ds in calendar_dates:
+        b=days.get(ds)
+        if b is None or len(b)<=n:
+            prev_date=ds;continue
+        block=b.iloc[:n]; o=float(block.Open.iloc[0]); c=float(block.Close.iloc[-1]); high=float(block.High.max()); low=float(block.Low.min()); vol=float(block.Volume.sum()); rng=high-low
+        base=float(np.median(history[-20:])) if len(history)>=20 else np.nan
+        history.append(vol)
+        previous=days.get(prev_date);prev_date=ds
+        if previous is None or not np.isfinite(base) or base<=0 or rng<=0:continue
+        prior=float(previous.Close.iloc[-1]);gap=o/prior-1; rvol=vol/base
+        vwap=float(((block.High+block.Low+block.Close)/3*block.Volume).sum()/vol) if vol>0 else np.nan
+        if rvol<2 or c<=o or c<low+.7*rng or c<=vwap:continue
+        if gap>=.02:kind='OPEN_CONT'
+        elif gap<=-.02 and c>=o+.005*o:kind='OPEN_REV'
+        else:continue
+        stop=low-.0005*c; risk=c-stop
+        if risk<=0 or risk/c>.04:continue
+        result.append({'session':ds,'at':block.index[-1]+MIN5,'ref':c,'stop':stop,'target':c+2.5*risk,'risk':risk,'rvol':rvol,'strategy':kind})
+    return result
+
+def opening_replay(candidates,by_symbol,dates,delay,bps):
+    # One open position, two trades/session, no overnight; chronological next-open execution.
+    balance=5000.; peak=balance; dd=0.; trades=[]; skipped=Counter(); pending=defaultdict(list)
+    date_set=set(dates)
+    for c in candidates:
+        if c['session'] not in date_set:continue
+        t=c['at']+pd.Timedelta(minutes=delay)
+        b=by_symbol[c['sym']].get(c['session'])
+        if b is None or t not in b.index or t>=b.index[0]+pd.Timedelta(hours=2):skipped['expired_or_missing']+=1;continue
+        pending[(c['session'],t)].append(c)
+    for ds in dates:
+        idx=pd.date_range(CAL.session_open(pd.Timestamp(ds)),CAL.session_close(pd.Timestamp(ds)),freq='5min',inclusive='left')
+        pos=None; count=0; losses=0; day_start=balance; seen=set()
+        for t in idx:
+            # Existing position first; do not recycle a same-bar intrabar exit into a new fill.
+            was_active=pos is not None
+            if not was_active and count<2 and losses<2 and day_start-balance<day_start*.005:
+                for c in sorted(pending.get((ds,t),[]),key=lambda x:(-x['rvol'],x['sym'])):
+                    if c['sym'] in seen:continue
+                    b=by_symbol[c['sym']][ds]; x=float(b.loc[t,'Open']); q=risk_quality(x,c['stop'],c['target'],'LONG',bps,days=0)
+                    if q is None or q[1]<1.5 or abs(x-c['ref'])>.5*c['risk']:skipped['net_rr_or_chase']+=1;continue
+                    budget=min(balance*.0015,max(0,day_start*.005-(day_start-balance)))
+                    qty=int(min(budget/q[0],balance/(x*(1+bps/10000))))
+                    if qty<=0:skipped['position_size']+=1;continue
+                    pos={**c,'entry':x,'entry_at':t,'qty':qty,'initial_risk':q[0],'side':'LONG'};count+=1;seen.add(c['sym']);break
+            elif pending.get((ds,t)):skipped['position_or_daily_limit']+=len(pending[(ds,t)])
+            if pos is None:continue
+            row=by_symbol[pos['sym']][ds].loc[t];hit=exit_on_bar(pos,row,bps)
+            if hit is None and t==idx[-1]:hit=(float(row.Close),'EOD')
+            if hit is None:continue
+            x,reason=hit; net=(x-pos['entry']-(x+pos['entry'])*bps/10000)*pos['qty'];balance+=net;peak=max(peak,balance);dd=max(dd,(peak-balance)/peak);losses+=int(net<0)
+            trades.append({'sym':pos['sym'],'strategy':pos['strategy'],'entry_at':str(pos['entry_at']),'exit_at':str(t+MIN5),'reason':reason,'net_r':net/(pos['initial_risk']*pos['qty']),'pnl':net});pos=None
+    rs=[t['net_r'] for t in trades];wins=[r for r in rs if r>0];loss=[r for r in rs if r<0]
+    return {'n':len(rs),'expectancy_r':float(np.mean(rs)) if rs else None,'win_rate':len(wins)/len(rs) if rs else None,'pf':sum(wins)/-sum(loss) if loss else None,'net_pnl':balance-5000,'realized_drawdown_pct':dd*100,'skipped':dict(skipped),'trades':trades}
+
+
 def report_md(out):
     def f(x):return 'N/A' if x is None else f'{x:.3f}'
-    lines=['# CC Scanner weekend research v0.3','Research only; no orders. Workflow may send Telegram research summary. Not full v10.0 Pro.','',f"Status: {out.get('status','INCOMPLETE')} | Source: {out['source']} | cutoff: {out['cutoff']} | split: {out['split']} | eligible symbols: {len(out['eligible'])} | historical event windows: {out.get('event_windows',0)}",'', 'Technical-only S1–S6 preliminary variants. The previously inspected holdout is now retrospective validation, NOT an untouched test. Hourly entry triggers remain unchanged (not a test of first 5/15/30-minute entry). PF is R-weighted; USD PF separately reported in JSON. No historical news, earnings, full macro, S7/S8, or TradingView numerical parity. Historical event guard applies only to supplied ex-ante windows. Costs and short borrow assumed; no locate, margin or dividend modeling. VWAP is a 15m approximation. Drawdown is realized-only. Current watchlist creates selection bias.','', '| Variant | Delay min | Cost bps/side | Window | Trades | Win rate | Mean net R | PF(R) | PF(USD) | P&L USD | Realized DD % | Unresolved |','|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|']
+    lines=['# CC Scanner weekend research v0.4','Research only; no orders. Workflow may send Telegram research summary. Not full v10.0 Pro.','',f"Status: {out.get('status','INCOMPLETE')} | Source: {out['source']} | cutoff: {out['cutoff']} | split: {out['split']} | eligible symbols: {len(out['eligible'])} | historical event windows: {out.get('event_windows',0)}",'', 'Technical-only S1–S6 preliminary portfolio variants; separate early opening long-only prototype. The previously inspected holdout is now retrospective validation, NOT an untouched test. Hourly swing entry triggers remain unchanged; opening study is separate. PF is R-weighted; USD PF separately reported in JSON. No historical news, earnings, full macro, full S7/S8, ETH/BTC, or TradingView numerical parity. Historical event guard applies only to supplied ex-ante windows. Costs and short borrow assumed; no locate, margin or dividend modeling. VWAP is a 15m approximation. Drawdown is realized-only. Current watchlist creates selection bias.','', '| Variant | Exit | Delay min | Cost bps/side | Window | Trades | Win rate | Mean net R | PF(R) | PF(USD) | P&L USD | Realized DD % | Unresolved |','|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|']
     for r in out['runs']:
-        lines.append(f"| {r['variant']} | {r['delay']} | {r['bps']} | {r['window']} | {r['n']} | {f(r['win_rate'])} | {f(r['expectancy_r'])} | {f(r['pf'])} | {f(r.get('pf_usd'))} | {f(r['net_pnl'])} | {f(r['realized_drawdown_pct'])} | {r['unresolved']} |")
-    lines+=['','## Rejection counts (validation, 5 bps)','',*[f"- {r['variant']} {r['delay']} min: {r['skipped']}" for r in out['runs'] if r['window']=='holdout' and r['bps']==5],'','## Data coverage','',* [f'- {s}: {v}' for s,v in out['coverage'].items()], '', 'Never enable real trade alerts on these results alone. Check missing data, sample sizes, out-of-sample and delay/cost sensitivity, then paper test.']
-    lines+=['','## Paired exit research (fixed entry, not a portfolio replay)','Identical v0.2 fills at 15m delay; dynamic versions replace the fixed target, keep original stop and max hold. Overlapping positions are possible; no portfolio P&L/drawdown inferred. MFE/giveback are conservative lower bounds due to intrabar ambiguity. W/D context reported only; no W/D entry filter or actual TradingView parity yet. All intervals already inspected, descriptive only.','', '| Cohort | Window | Exit | Pairs | Mean R | Delta R vs T0 | PF | Excluded | T0 mismatch |','|---|---|---|---:|---:|---:|---:|---:|---:|']
-    for r in out.get('paired_exits',[]):lines.append(f"| {r['cohort']} | {r['window']} | {r['policy']} | {r['n']} | {f(r['expectancy_r'])} | {f(r['mean_delta_r'])} | {f(r['pf'])} | {r['excluded']} | {r['baseline_mismatch']} |")
-    lines+=['','## Last closed multi-timeframe context (research only)',*[f"- {sym}: {ctx}" for sym,ctx in out.get('mtf_context',{}).items()]]
+        lines.append(f"| {r['variant']} | {r.get('exit_policy','T0_FIXED')} | {r['delay']} | {r['bps']} | {r['window']} | {r['n']} | {f(r['win_rate'])} | {f(r['expectancy_r'])} | {f(r['pf'])} | {f(r.get('pf_usd'))} | {f(r['net_pnl'])} | {f(r['realized_drawdown_pct'])} | {r['unresolved']} |")
+    lines+=['','## Rejection counts (validation, 5 bps)','',*[f"- {r['variant']} {r.get('exit_policy','T0_FIXED')} {r['delay']} min: {r['skipped']}" for r in out['runs'] if r['window']=='holdout' and r['bps']==5],'','## Data coverage','',* [f'- {s}: {v}' for s,v in out['coverage'].items()], '', 'Never enable real trade alerts on these results alone. Check missing data, sample sizes, out-of-sample and delay/cost sensitivity, then paper test.']
+    lines+=['','## v0.4 opening study', 'Legacy VWAP_ONLY includes a first-hour range midpoint and therefore is NOT an early opening strategy. Dynamic T1 exit has the same assumed notification delay as entry; hard stop remains. Existing conservative portfolio entry-before-exit ordering is unchanged. Opening study is separate long-only regular-session gap continuation/reversal; uses true historical 5m bars if available. No premarket, spread, halt feed, or complete S8 implementation. Fixed 2.5 gross R target is experimental, not resistance forecast. All periods are retrospective.',f"Opening status: {out.get('opening_status','NOT_RUN')}",f"Coverage: {out.get('opening_coverage',{})}",f"Excluded identities: {out.get('opening_excluded',{})}",'| Open window min | Delay min | Cost bps | Period | Trades | Mean R | PF | USD | Realized DD % |','|---:|---:|---:|---|---:|---:|---:|---:|---:|']
+    for r in out.get('opening_runs',[]):lines.append(f"| {r['width']} | {r['delay']} | {r['bps']} | {r['window']} | {r['n']} | {f(r['expectancy_r'])} | {f(r['pf'])} | {f(r['net_pnl'])} | {f(r['realized_drawdown_pct'])} |")
     return '\n'.join(lines)+'\n' 
 
 def main():
@@ -521,37 +605,39 @@ def main():
     if split<5 or len(dates)-split<5:
         out['status']='BLOCKED_INSUFFICIENT_POST_WARMUP_HISTORY';(dest/'report.json').write_text(json.dumps(out,indent=2));(dest/'report.md').write_text(report_md(out));raise SystemExit('Insufficient chronological history after warmup')
     out['split']=dates[split];candidates=candidate_rows(frames);flags,gaps,opening=guard_flags(bars,frames)
-    # One-factor comparisons first; no optimizer, no automatic promotion.
-    profiles=[('BASE','NONE',None),('RR15','NONE',1.5),('RR25','NONE',2.5),('SHOCK_HALF','SHOCK_HALF',None),('VWAP_ONLY','VWAP_ONLY',None),('GUARDED','FULL',None)]
-    out['research_version']='0.2';out['validation_note']='Previously inspected 2026-08-28 onward; not untouched out-of-sample.'
-    for variant,policy,floor in profiles:
-        for delay in (0,15,60):
-            for name,ds in [('train',dates[:split]),('holdout',dates[split:])]:
-                r=simulate(candidates,bars,frames,ds,delay,policy=='FULL',5,flags,gaps,events,opening,rr_floor=floor,guard_policy=policy)
-                out['runs'].append({'variant':variant,'delay':delay,'bps':5,'window':name,'rr_floor':floor,'guard_policy':policy,**r});print(name,variant,delay,r['n'],r['expectancy_r'],flush=True)
-    # Cost sensitivity, separately reported, not used to select on validation.
-    for variant,policy,floor in profiles:
-        for name,ds in [('train',dates[:split]),('holdout',dates[split:])]:
-            r=simulate(candidates,bars,frames,ds,60,policy=='FULL',15,flags,gaps,events,opening,rr_floor=floor,guard_policy=policy)
-            out['runs'].append({'variant':variant,'delay':60,'bps':15,'window':name,'rr_floor':floor,'guard_policy':policy,**r})
-    out['status']='DESCRIPTIVE_ONLY';out['candidate_count']=len(candidates)
-    out['research_version']='0.3';out['paired_exits']=[];out['mtf_context']={}
-    mt={sym:mtf_features(b,*frames[sym]) for sym,b in bars.items()}
-    for sym,fs in mt.items():
-        out['mtf_context'][sym]={tf: {'end':str(f.index[-1]),'P1':int(f.P1_DIR.iloc[-1]),'SAR':int(f.SAR_DIR.iloc[-1]),'MOM':str(f.MOM_STATE.iloc[-1])} for tf,f in fs.items() if len(f)}
-    for r in out['runs']:
-        if r['variant'] not in ('BASE','VWAP_ONLY','GUARDED') or r['delay']!=15 or r['bps']!=5:continue
-        ds=dates[:split] if r['window']=='train' else dates[split:]
-        paired={k:[] for k in EXIT_POLICIES}; excluded=0; mismatch=0
-        for trade in r['trades']:
-            sym=trade['sym']; rows={k:matched_exit(trade,bars[sym],mt[sym],ds,k,r['bps'],trade['initial_stop'],trade['initial_target']) for k in EXIT_POLICIES}
-            if any(v is None for v in rows.values()):excluded+=1;continue
-            if abs(rows['T0_FIXED']['net_r']-trade['net_r'])>1e-7:mismatch+=1;continue
-            for k,v in rows.items():paired[k].append(v)
-        for k,ts in paired.items():
-            delta=[a['net_r']-b['net_r'] for a,b in zip(ts,paired['T0_FIXED'])]
-            out['paired_exits'].append({'cohort':r['variant'],'window':r['window'],'policy':k,'excluded':excluded,'baseline_mismatch':mismatch,'mean_delta_r':float(np.mean(delta)) if delta else None,**paired_summary(ts),'trades':ts})
-        print('Paired exits',r['variant'],r['window'],len(paired['T0_FIXED']),'excluded',excluded,'mismatch',mismatch,flush=True)
+    out['research_version']='0.4';out['validation_note']='Previously inspected 2026-08-28 onward; not untouched out-of-sample.'
+    out['candidate_count']=len(candidates);out['status']='DESCRIPTIVE_ONLY'
+    # Re-run actual portfolio selection with dynamic exit (not matched trade sums).
+    # Exit delay equals entry delay for T1. T0 uses preplanned stop/target orders.
+    for variant,policy in [('BASE','NONE'),('VWAP_ONLY','VWAP_ONLY'),('GUARDED','FULL')]:
+        for delay,bps in [(0,5),(15,5),(60,5),(15,15)]:
+            for ep in ('T0_FIXED','T1_H1_SAR'):
+                for name,ds in [('train',dates[:split]),('holdout',dates[split:])]:
+                    r=simulate(candidates,bars,frames,ds,delay,policy=='FULL',bps,flags,gaps,events,opening,guard_policy=policy,exit_policy=ep,exit_delay=delay if ep=='T1_H1_SAR' else 0)
+                    out['runs'].append({'variant':variant,'delay':delay,'bps':bps,'window':name,'exit_policy':ep,'exit_delay':delay if ep=='T1_H1_SAR' else 0,**r});print(name,variant,ep,delay,bps,r['n'],r['expectancy_r'],flush=True)
+    out['opening_runs']=[];out['opening_coverage']={};out['opening_excluded']=OPEN_EXCLUDED;op_bars={};op_candidates={w:[] for w in (5,15,30,60)}
+    cal_dates=[str(s.date()) for s in ss]
+    for sym in OPEN_POOL:
+        try:
+            if a.source=='alpaca':raw5=fetch_alpaca(sym,start,end,'5Min')
+            elif a.source=='csv':raw5=validate_bars(pd.read_csv(raw/f'{sym}_5m.csv',index_col=0))
+            else:raise ValueError('historical 5m unavailable from this research source')
+            data=opening_sessions(raw5,ss); first=next(iter(data),None)
+            missing=sum(ds not in data for ds in cal_dates if first is not None and ds>=first)
+            out['opening_coverage'][sym]={'complete_sessions':len(data),'missing_after_first':missing,'first':first,'last':next(reversed(data),None)}
+            if len(data)<30 or missing>max(2,len(data)*.03):out['opening_coverage'][sym]['excluded']='insufficient complete 5m history';continue
+            op_bars[sym]=data
+            for w in op_candidates:op_candidates[w].extend({**c,'sym':sym} for c in opening_candidates(data,cal_dates,w))
+        except Exception as e:out['opening_coverage'][sym]={'error':str(e)[:160]}
+        print('opening 5m',sym,out['opening_coverage'][sym],flush=True)
+    out['opening_status']='DESCRIPTIVE_ONLY' if op_bars else 'BLOCKED_NO_QUALIFIED_5M_DATA'
+    if op_bars:
+        for w,cs in op_candidates.items():
+            for delay,bps in [(0,5),(5,5),(15,5),(15,15)]:
+                for name,ds in [('train',dates[:split]),('holdout',dates[split:])]:
+                    r=opening_replay(cs,op_bars,ds,delay,bps);date_set=set(ds)
+                    out['opening_runs'].append({'width':w,'delay':delay,'bps':bps,'window':name,'candidate_count':sum(c['session'] in date_set for c in cs),**r})
+                    print('opening',w,delay,bps,name,r['n'],r['expectancy_r'],flush=True)
     (dest/'report.json').write_text(json.dumps(out,indent=2,allow_nan=False));(dest/'report.md').write_text(report_md(out));print('Research report written. No automatic promotion.')
 
 if __name__=='__main__':main()
