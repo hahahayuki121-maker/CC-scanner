@@ -54,6 +54,25 @@ class ResearchTests(unittest.TestCase):
     def test_no_fake_close_on_missing_bar(self):
         self.bars['NVDA']=self.bars['NVDA'].drop(self.t+m.MIN15);r=self.run_sim();self.assertTrue(r['halted']);self.assertEqual(r['unresolved'],1)
     def test_cost_monotonic(self):self.assertGreater(m.risk_quality(100,98,106,'LONG',5)[1],m.risk_quality(100,98,106,'LONG',30)[1])
+    def test_rr_floor_experiment(self):
+        c={**self.c,'target':103.6}
+        args=([c],self.bars,{},self.dates,0,False,5,self.flags,self.gaps,[],self.opening)
+        self.assertEqual(m.simulate(*args)['n'],0)
+        self.assertEqual(m.simulate(*args,rr_floor=1.5)['n'],1)
+    def test_shock_half(self):
+        args=([self.c],self.bars,{},self.dates,0,False,5,self.flags,self.gaps,[],self.opening)
+        normal=m.simulate(*args,guard_policy='SHOCK_HALF')['trades'][0]['qty']
+        self.flags[('QQQ',self.t)]=True
+        reduced=m.simulate(*args,guard_policy='SHOCK_HALF')['trades'][0]['qty']
+        self.assertLess(reduced,normal)
+    def test_vwap_only_does_not_block_shock(self):
+        self.flags[('QQQ',self.t)]=True
+        args=([self.c],self.bars,{},self.dates,0,False,5,self.flags,self.gaps,[],self.opening)
+        self.assertEqual(m.simulate(*args,guard_policy='VWAP_ONLY')['n'],1)
+    def test_unknown_guard_data_blocks_half(self):
+        del self.flags[('QQQ',self.t)]
+        args=([self.c],self.bars,{},self.dates,0,False,5,self.flags,self.gaps,[],self.opening)
+        self.assertEqual(m.simulate(*args,guard_policy='SHOCK_HALF')['skipped']['unknown_guard_data'],1)
     def test_features(self):
         ss=m.sessions('2026-01-02','2026-04-30'); gs=[m.session_grid(s) for s in ss];idx=gs[0].append(gs[1:]);v=100+np.arange(len(idx))*.01+np.sin(np.arange(len(idx))/8)*.2
         raw=pd.DataFrame({'Open':v,'High':v+.3,'Low':v-.3,'Close':v+.05,'Volume':1000.},index=idx)
