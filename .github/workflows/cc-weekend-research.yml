@@ -1,4 +1,4 @@
-name: CC Weekend Research v0.3 (no orders)
+name: CC Weekend Research v0.4 (no orders)
 on:
   workflow_dispatch:
     inputs:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   research:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -63,23 +63,28 @@ jobs:
               return f"{x:.{digits}f}" if isinstance(x,(int,float)) and math.isfinite(x) else "N/A"
           url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
           status = os.environ.get('RESEARCH_JOB_STATUS','unknown')
-          lines = ["📊 CC Scanner｜週末回測 v0.3", "研究用途・不代表交易建議", f"工作流程：{status}"]
+          lines = ["📊 CC Scanner｜週末回測 v0.4", "研究用途・不代表交易建議", f"工作流程：{status}"]
           p = Path('weekend_output/report.json')
           if p.is_file():
               try:
                   d = json.loads(p.read_text())
                   lines += [f"報告狀態：{d.get('status','UNKNOWN')}", f"合格標的：{len(d.get('eligible',[]))}/27", f"截止：{d.get('cutoff','N/A')}", "", "既有驗證區間比較（非全新樣本外）"]
-                  for r in d.get('paired_exits',[]):
-                      if r.get('window') != 'holdout': continue
-                      if r.get('cohort') not in ('VWAP_ONLY','GUARDED'): continue
-                      lines += [f"{r['cohort']}｜{r['policy']}", f"{r['n']} 筆｜淨R {fmt(r.get('expectancy_r'))}｜相對T0 {fmt(r.get('mean_delta_r'))}R｜PF {fmt(r.get('pf'))}"]
-                      if r.get('excluded') or r.get('baseline_mismatch'): lines.append(f"排除 {r.get('excluded')}｜基準不符 {r.get('baseline_mismatch')}")
+                  lines.append('波段組合：固定停利 vs 1H SAR（進出場延遲）')
+                  for r in d.get('runs',[]):
+                      if r.get('window') != 'holdout' or r.get('bps') != 5 or r.get('delay') not in (15,60) or r.get('variant') not in ('VWAP_ONLY','GUARDED'): continue
+                      lines += [f"{r['variant']}｜{r['exit_policy']}｜{r['delay']}m", f"{r['n']} 筆｜淨R {fmt(r.get('expectancy_r'))}｜PF {fmt(r.get('pf'))}｜USD {fmt(r.get('net_pnl'))}｜未結算 {r.get('unresolved')}"]
+                  coverage=d.get('opening_coverage',{})
+                  qualified=sum(1 for v in coverage.values() if not v.get('error') and not v.get('excluded'))
+                  lines += ['',f"開盤5m行情研究：{d.get('opening_status','NOT_RUN')}｜合格 {qualified}/10"]
+                  for r in d.get('opening_runs',[]):
+                      if r.get('window') != 'holdout' or r.get('bps') != 5 or r.get('delay') not in (0,15): continue
+                      lines += [f"開盤{r['width']}m｜延遲{r['delay']}m：{r['n']}筆｜淨R {fmt(r.get('expectancy_r'))}｜PF {fmt(r.get('pf'))}"]
                   if d.get('status') != 'DESCRIPTIVE_ONLY': lines.append('⚠️ 資料不足或回測受阻，不可作為盈利依據。')
               except (ValueError, TypeError, KeyError, OSError):
                   lines.append('⚠️ 報告無法解析，請查看執行紀錄。')
           else:
               lines.append('⚠️ 未產生報告：可能為安裝、測試、API或執行失敗。')
-          lines += ['', '同進場配對出場研究，非組合績效；W/D僅背景。S7/S8、ETH/BTC、歷史新聞及TV逐根比對未完成。完整資料見附件。', '無自動策略啟用。', url]
+          lines += ['', '波段組合與開盤研究獨立統計。開盤只測正式開盤多頭延續／反轉；盤前、完整S7/S8、ETH/BTC、歷史新聞及TV逐根比對未完成。完整成本及前段結果見附件。', '無自動策略啟用。', url]
           message='\n'.join(lines)
           # Telegram 4096 character limit; preserve link even if report expands.
           if len(message.encode('utf-16-le'))//2 > 3900:
