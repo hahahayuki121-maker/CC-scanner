@@ -4,9 +4,14 @@ on:
     inputs:
       mode:
         type: choice
-        options: [scan, review, weekly, history, diagnose]
+        options: [scan, review, weekly, history, diagnose, replay]
         default: scan
         description: 'scan: paper; review: add stocks; weekly: report; history: refresh 30/90-day replay; diagnose: saved stock snapshot, no API'
+      replay_date:
+        type: string
+        required: false
+        default: '2026-12-31'
+        description: 'replay only: historical US trading session YYYY-MM-DD'
       new_symbols:
         type: string
         required: false
@@ -45,10 +50,11 @@ jobs:
           ALPACA_SECRET: ${{ secrets.ALPACA_SECRET }}
           MODE: ${{ inputs.mode || 'scan' }}
           NEW_SYMBOLS: ${{ inputs.new_symbols || '' }}
+          REPLAY_DATE: ${{ inputs.replay_date || '2026-12-31' }}
           EVENT_NAME: ${{ github.event_name }}
           PYTHONUNBUFFERED: '1'
         run: |
-          args=(--mode "$MODE" --new-symbols "$NEW_SYMBOLS")
+          args=(--mode "$MODE" --new-symbols "$NEW_SYMBOLS" --replay-date "$REPLAY_DATE")
           if [ "$EVENT_NAME" = schedule ]; then args+=(--scheduled); fi
           python scanner.py "${args[@]}"
       - name: Persist paper state before notification
