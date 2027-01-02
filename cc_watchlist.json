@@ -47,52 +47,132 @@
     "PAYS": {
       "added_at": "2027-01-01T14:36:40+00:00",
       "status": "OBSERVE_ONLY",
-      "source": "imported_v05_report_not_article_date"
+      "source": "imported_v05_report_not_article_date",
+      "identity": {
+        "id": "7259f191-12b0-4ad1-840e-272a722f5512",
+        "symbol": "PAYS",
+        "name": "Paysign, Inc. Common Stock",
+        "exchange": "NASDAQ",
+        "class": "us_equity",
+        "status": "active"
+      }
     },
     "NET": {
       "added_at": "2027-01-01T14:36:40+00:00",
       "status": "OBSERVE_ONLY",
-      "source": "imported_v05_report_not_article_date"
+      "source": "imported_v05_report_not_article_date",
+      "identity": {
+        "id": "230eb69c-58ed-4fcf-a5e8-540db323d34c",
+        "symbol": "NET",
+        "name": "Cloudflare, Inc. Class A common stock, par value $0.001 per share",
+        "exchange": "NYSE",
+        "class": "us_equity",
+        "status": "active"
+      }
     },
     "SAIL": {
       "added_at": "2027-01-01T14:36:40+00:00",
       "status": "OBSERVE_ONLY",
-      "source": "imported_v05_report_not_article_date"
+      "source": "imported_v05_report_not_article_date",
+      "identity": {
+        "id": "fefd264d-cec5-4121-9b86-73e75fbe4f38",
+        "symbol": "SAIL",
+        "name": "SailPoint, Inc. Common Stock",
+        "exchange": "NASDAQ",
+        "class": "us_equity",
+        "status": "active"
+      }
     },
     "FFIV": {
       "added_at": "2027-01-01T14:36:40+00:00",
       "status": "OBSERVE_ONLY",
-      "source": "imported_v05_report_not_article_date"
+      "source": "imported_v05_report_not_article_date",
+      "identity": {
+        "id": "09192535-21d6-42cf-903d-4abd88f91cad",
+        "symbol": "FFIV",
+        "name": "F5, Inc. Common Stock",
+        "exchange": "NASDAQ",
+        "class": "us_equity",
+        "status": "active"
+      }
     },
     "OKTA": {
       "added_at": "2027-01-01T14:36:40+00:00",
       "status": "OBSERVE_ONLY",
-      "source": "imported_v05_report_not_article_date"
+      "source": "imported_v05_report_not_article_date",
+      "identity": {
+        "id": "e20a4d5c-1e69-4bf2-9849-ca749343a03e",
+        "symbol": "OKTA",
+        "name": "Okta, Inc. Class A Common Stock",
+        "exchange": "NASDAQ",
+        "class": "us_equity",
+        "status": "active"
+      }
     },
     "ZETA": {
       "added_at": "2027-01-01T14:36:40+00:00",
       "status": "OBSERVE_ONLY",
-      "source": "imported_v05_report_not_article_date"
+      "source": "imported_v05_report_not_article_date",
+      "identity": {
+        "id": "fe4f3a29-a7f9-4904-a1f8-14b6917bbe02",
+        "symbol": "ZETA",
+        "name": "Zeta Global Holdings Corp.",
+        "exchange": "NYSE",
+        "class": "us_equity",
+        "status": "active"
+      }
     },
     "FROG": {
       "added_at": "2027-01-01T14:36:40+00:00",
       "status": "OBSERVE_ONLY",
-      "source": "imported_v05_report_not_article_date"
+      "source": "imported_v05_report_not_article_date",
+      "identity": {
+        "id": "973a86ed-a446-4110-851c-12dc2aeb161b",
+        "symbol": "FROG",
+        "name": "JFrog Ltd. Ordinary Shares",
+        "exchange": "NASDAQ",
+        "class": "us_equity",
+        "status": "active"
+      }
     },
     "MANH": {
       "added_at": "2027-01-01T14:36:40+00:00",
       "status": "OBSERVE_ONLY",
-      "source": "imported_v05_report_not_article_date"
+      "source": "imported_v05_report_not_article_date",
+      "identity": {
+        "id": "6007d5bb-953b-4910-89c1-aa87ae9e75c9",
+        "symbol": "MANH",
+        "name": "Manhattan Associates, Inc. Common Stock",
+        "exchange": "NASDAQ",
+        "class": "us_equity",
+        "status": "active"
+      }
     },
     "SHOP": {
       "added_at": "2027-01-01T14:36:40+00:00",
       "status": "OBSERVE_ONLY",
-      "source": "imported_v05_report_not_article_date"
+      "source": "imported_v05_report_not_article_date",
+      "identity": {
+        "id": "78856c3d-67c8-43bc-8cd4-e95b686cf741",
+        "symbol": "SHOP",
+        "name": "Shopify Inc. Class A subordinate voting shares",
+        "exchange": "NASDAQ",
+        "class": "us_equity",
+        "status": "active"
+      }
     },
     "AMZN": {
       "added_at": "2027-01-01T14:36:40+00:00",
       "status": "OBSERVE_ONLY",
-      "source": "imported_v05_report_not_article_date"
+      "source": "imported_v05_report_not_article_date",
+      "identity": {
+        "id": "f801f835-bfe6-4a9d-a6b1-ccbb84bfd75f",
+        "symbol": "AMZN",
+        "name": "Amazon.com, Inc. Common Stock",
+        "exchange": "NASDAQ",
+        "class": "us_equity",
+        "status": "active"
+      }
     }
   }
 }
