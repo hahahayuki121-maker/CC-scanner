@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "10.0-beta.2",
+  "version": "10.0-beta.3",
   "cursor": "2026-12-31T20:45:00+00:00",
   "seen": {
     "coverage:2027-01-01:close": "2027-01-02T00:04:01.701904+00:00",
@@ -18,9 +18,28 @@
     "review:AMZN:2027-01-02": "2027-01-02T09:37:26.709066+00:00",
     "coverage:10.0-beta.2:2027-01-02:partial:44136fa355": "2027-01-02T09:37:47.647093+00:00",
     "crypto:ETHXBT:2027-01-02T09:00:00+00:00": "2027-01-02T09:37:47.794173+00:00",
-    "crypto:XBTUSD:2027-01-02T09:00:00+00:00": "2027-01-02T09:37:47.794173+00:00"
+    "crypto:XBTUSD:2027-01-02T09:00:00+00:00": "2027-01-02T09:37:47.794173+00:00",
+    "overview:10.0-beta.3:2026-12-31:close:0": "2027-01-02T10:46:46.379806+00:00",
+    "review-summary:10.0-beta.3:2027-01-02:d3d8426df0:0": "2027-01-02T10:46:46.379806+00:00",
+    "coverage:10.0-beta.3:2027-01-02:partial:44136fa355": "2027-01-02T10:46:46.379806+00:00"
   },
-  "outbox": {},
+  "outbox": {
+    "overview:10.0-beta.3:2026-12-31:close:0": {
+      "text": "📊 股池技術總覽\n行情截至 2027-01-01 05:00 台灣｜延遲SIP｜五週期就緒 45/45\n週期就緒：W 45/45 D 45/45 4H 45/45 1H 45/45 15m 45/45\n等待確認（6）：NVDA, TSLA, ALAB, AEHR, SOXS, PAYS\n等待回測（20）：AVGO, ANET, ASML, TMO, DHR, AMGN, BRK.B, AMD, ARM, PLTR, TER, ASX, CRL, SOXX, NET, SAIL, FFIV, OKTA, ZETA, SHOP\n趨勢偏強（7）：GOOGL, TXN, ISRG, QQQ, SPY, FROG, AMZN\n趨勢偏弱（7）：TSM, ETN, AEP, INTC, BTI, SQQQ, MANH\n跌深觀察（5）：MU, CRDO, CRCL, AXTI, NVTS\n模擬候選僅原27檔的S1/S2；其餘觀察。未核對TV。",
+      "at": "2027-01-02T10:46:46.379806+00:00",
+      "silent": false
+    },
+    "review-summary:10.0-beta.3:2027-01-02:d3d8426df0:0": {
+      "text": "📋 新增股池總覽｜行情診斷＋歷史適配\n行情截至 2027-01-01 05:00 台灣｜歷史非樣本外｜僅觀察\nPAYS｜等待確認｜收盤 14.14｜尚無明確方向；等待1H SAR及15m動能確認；歷史缺漏1日\n  P1：W多 D空 4H空 1H空 15m多\n  PAYS｜高波動｜220交易日｜一般2筆 -0.55R｜多週期0筆｜樣本不足｜主要限制：盈虧比不足\nNET｜等待回測｜收盤 410.54｜日線偏多、1H SAR偏空；等待重新轉強\n  P1：W多 D多 4H多 1H多 15m空\n  NET｜高波動｜221交易日｜一般0筆 無績效可估｜多週期0筆｜樣本不足｜主要限制：盈虧比不足\nSAIL｜等待回測｜收盤 29.44｜日線偏多、1H SAR偏空；等待重新轉強\n  P1：W多 D多 4H多 1H多 15m多\n  SAIL｜高波動｜221交易日｜一般1筆 -1.00R｜多週期0筆｜樣本不足｜主要限制：盈虧比不足\nFFIV｜等待回測｜收盤 465.99｜日線偏多、1H SAR偏空；等待重新轉強\n  P1：W多 D多 4H多 1H多 15m空\n  FFIV｜高波動｜221交易日｜一般1筆 -1.74R｜多週期0筆｜樣本不足｜主要限制：盈虧比不足\nOKTA｜等待回測｜收盤 248.91｜日線偏多、1H SAR偏空；等待重新轉強\n  P1：W多 D多 4H多 1H空 15m空\n  OKTA｜高波動｜221交易日｜一般2筆 +1.27R｜多週期0筆｜樣本不足｜主要限制：盈虧比不足\nZETA｜等待回測｜收盤 36.44｜日線偏多、1H SAR偏空；等待重新轉強\n  P1：W多 D多 4H多 1H空 15m多\n  ZETA｜高波動｜221交易日｜一般1筆 +1.81R｜多週期0筆｜樣本不足｜主要限制：盈虧比不足\nFROG｜趨勢偏強｜收盤 124.74｜等待回測支撐或放量突破；仍須通過進場及盈虧比檢查\n  P1：W多 D多 4H多 1H多 15m多\n  FROG｜高波動｜221交易日｜一般0筆 無績效可估｜多週期0筆｜樣本不足｜主要限制：盈虧比不足\nMANH｜趨勢偏弱｜收盤 238.74｜日線及1H SAR偏空；觀察止跌，不是做空指令\n  P1：W多 D空 4H空 1H多 15m多\n  MANH｜一般波動｜221交易日｜一般1筆 -1.21R｜多週期0筆｜樣本不足｜主要限制：盈虧比不足\nSHOP｜等待回測｜收盤 172.09｜日線偏多、1H SAR偏空；等待重新轉強\n  P1：W多 D多 4H多 1H空 15m空\n  SHOP｜高波動｜221交易日｜一般3筆 +0.04R｜多週期0筆｜樣本不足｜主要限制：盈虧比不足\nAMZN｜趨勢偏強｜收盤 269.89｜等待回測支撐或放量突破；仍須通過進場及盈虧比檢查\n  P1：W多 D多 4H多 1H空 15m多\n  AMZN｜一般波動｜221交易日｜一般2筆 -1.45R｜多週期0筆｜樣本不足｜主要限制：盈虧比不足",
+      "at": "2027-01-02T10:46:46.379806+00:00",
+      "silent": false
+    },
+    "coverage:10.0-beta.3:2027-01-02:partial:44136fa355": {
+      "text": "📡 v10.0-beta.3｜資料 45/45｜API 644\nTV未核對｜市場指標 可用\nRTH最後15m收盤 2027-01-01 05:00 台灣\n無行情下載／最新K線錯誤\n未接：00662, ANT, SPCX, AGLT, WOLF；BTC獨立監控",
+      "at": "2027-01-02T10:46:46.379806+00:00",
+      "silent": false
+    }
+  },
   "delivered": {
     "coverage:2027-01-01:close": "2027-01-02T00:04:10.364061+00:00",
     "crypto:ETHXBT:2027-01-02T00:00:00+00:00": "2027-01-02T00:04:11.112588+00:00",
@@ -1963,32 +1982,33 @@
   },
   "crypto": {
     "ETHXBT": {
-      "price": 0.032442,
-      "at": "2027-01-02T09:00:00+00:00",
+      "price": 0.03243,
+      "at": "2027-01-02T10:00:00+00:00",
       "ctx": {
         "W": "多/BEAR_WEAK",
         "D": "多/BULL_WEAK",
         "4H": "多/BULL_WEAK",
         "1H": "空/BEAR_STRONG",
-        "15m": "空/BEAR_WEAK"
+        "15m": "空/BEAR_STRONG"
       }
     },
     "XBTUSD": {
-      "price": 46891.6,
-      "at": "2027-01-02T09:00:00+00:00",
+      "price": 46880.8,
+      "at": "2027-01-02T10:00:00+00:00",
       "ctx": {
         "W": "空/BEAR_STRONG",
         "D": "多/BULL_WEAK",
         "4H": "空/BEAR_STRONG",
         "1H": "空/BEAR_WEAK",
-        "15m": "空/BEAR_WEAK"
+        "15m": "多/BULL_STRONG"
       }
     }
   },
   "last_run": {
-    "version": "10.0-beta.2",
-    "at": "2027-01-02T09:37:47.647093+00:00",
-    "cutoff": "2027-01-02T09:00:00+00:00",
+    "version": "10.0-beta.3",
+    "at": "2027-01-02T10:46:46.379806+00:00",
+    "cutoff": "2027-01-02T10:15:00+00:00",
+    "rth_latest": "2026-12-31T20:45:00+00:00",
     "eligible": 45,
     "errors": {},
     "index_ready": true,
@@ -1997,7 +2017,2575 @@
     }
   },
   "last_attempt": {
-    "at": "2027-01-02T09:29:35.351253+00:00",
+    "at": "2027-01-02T10:37:12.599778+00:00",
     "status": "OK"
-  }
+  },
+  "diagnostics": {
+    "NVDA": {
+      "status": "等待確認",
+      "reason": "尚無明確方向；等待1H SAR及15m動能確認",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 134.78,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.06956811528838583,
+      "dollar_volume": 25574439692.995,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        }
+      },
+      "support": 133.91,
+      "resistance": 139.78180360228342,
+      "bias": -0.035782937931713055,
+      "bias_atr": -0.618639455130519,
+      "heat": "正常區間",
+      "rsi": 42.526695520962534,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "AVGO": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 386.71,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.04872236245122634,
+      "dollar_volume": 5842295423.52,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 385.25,
+      "resistance": 405.3,
+      "bias": 0.03835082722299332,
+      "bias_atr": 0.8834433354925844,
+      "heat": "正常區間",
+      "rsi": 58.994589937259306,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "GOOGL": {
+      "status": "趨勢偏強",
+      "reason": "等待回測支撐或放量突破；仍須通過進場及盈虧比檢查",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 280.79,
+      "class": "STANDARD",
+      "atr_pct": 0.03668069995122671,
+      "dollar_volume": 5712927363.690001,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 277.95,
+      "resistance": 283.71849173683955,
+      "bias": -0.010321821883770066,
+      "bias_atr": -0.3339360446271038,
+      "heat": "正常區間",
+      "rsi": 46.39393937332062,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "ANET": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 227.92,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.054716671446377256,
+      "dollar_volume": 954637875.2099999,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        }
+      },
+      "support": 226.17,
+      "resistance": 238.2799,
+      "bias": 0.0569623313233365,
+      "bias_atr": 1.2298587708879016,
+      "heat": "正常區間",
+      "rsi": 62.93289323275437,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "ASML": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 1354.565,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.04561726696245763,
+      "dollar_volume": 1663391925.3400002,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 1343.19,
+      "resistance": 1362.771585311752,
+      "bias": -0.006021981526621367,
+      "bias_atr": -0.1497641072082577,
+      "heat": "正常區間",
+      "rsi": 47.96578735650489,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "TSM": {
+      "status": "趨勢偏弱",
+      "reason": "日線及1H SAR偏空；觀察止跌，不是做空指令",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 339.2,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.04943024606237395,
+      "dollar_volume": 3109328195.245,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BULL_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 336.67,
+      "resistance": 347.7432808624739,
+      "bias": -0.02456778127038095,
+      "bias_atr": -0.5861003723801,
+      "heat": "正常區間",
+      "rsi": 43.83618679529748,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "TXN": {
+      "status": "趨勢偏強",
+      "reason": "等待回測支撐或放量突破；仍須通過進場及盈虧比檢查",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 283.75,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.047881605694929594,
+      "dollar_volume": 973018125.32,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BULL_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        }
+      },
+      "support": 280.64,
+      "resistance": 286.7975078479578,
+      "bias": -0.010625991386136402,
+      "bias_atr": -0.2522251899216756,
+      "heat": "正常區間",
+      "rsi": 48.52573627171142,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "ETN": {
+      "status": "趨勢偏弱",
+      "reason": "日線及1H SAR偏空；觀察止跌，不是做空指令",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 324.5,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.04690257643079198,
+      "dollar_volume": 614069838.5500001,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        }
+      },
+      "support": 322.4601,
+      "resistance": 332.0378275002066,
+      "bias": -0.022701713105871768,
+      "bias_atr": -0.5974045644644338,
+      "heat": "正常區間",
+      "rsi": 44.13371908613329,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "AEP": {
+      "status": "趨勢偏弱",
+      "reason": "日線及1H SAR偏空；觀察止跌，不是做空指令",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 123.73,
+      "class": "STANDARD",
+      "atr_pct": 0.01837302843371276,
+      "dollar_volume": 236016361.7,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BULL_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 123.24,
+      "resistance": 125.30314025159008,
+      "bias": -0.01255467539306232,
+      "bias_atr": -0.7397801759240941,
+      "heat": "正常區間",
+      "rsi": 43.76781646170114,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "ISRG": {
+      "status": "趨勢偏強",
+      "reason": "等待回測支撐或放量突破；仍須通過進場及盈虧比檢查",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 430.435,
+      "class": "STANDARD",
+      "atr_pct": 0.0326604217957195,
+      "dollar_volume": 517620130.86,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 425.4343309578507,
+      "resistance": 430.94210000000004,
+      "bias": 0.011754267764170434,
+      "bias_atr": 0.4265108779950258,
+      "heat": "正常區間",
+      "rsi": 53.67614438037984,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "TMO": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 720.32,
+      "class": "STANDARD",
+      "atr_pct": 0.027358627503773818,
+      "dollar_volume": 738419962.95,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 715.51,
+      "resistance": 732.11,
+      "bias": 0.014768658231133491,
+      "bias_atr": 0.6197203523587586,
+      "heat": "正常區間",
+      "rsi": 56.867680120931745,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "DHR": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 236.29,
+      "class": "STANDARD",
+      "atr_pct": 0.025470836016557336,
+      "dollar_volume": 426776815.235,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 234.79,
+      "resistance": 240.71,
+      "bias": 0.010288414373006205,
+      "bias_atr": 0.46721315248236556,
+      "heat": "正常區間",
+      "rsi": 55.33051538529259,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "AMGN": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 470.28,
+      "class": "STANDARD",
+      "atr_pct": 0.024636136833924148,
+      "dollar_volume": 537518129.7,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BEAR_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        }
+      },
+      "support": 468.825,
+      "resistance": 471.6551073659479,
+      "bias": -0.002915493428296556,
+      "bias_atr": -0.13697316071845875,
+      "heat": "正常區間",
+      "rsi": 50.40268913722243,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "BRK.B": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 586.95,
+      "class": "STANDARD",
+      "atr_pct": 0.014904975560477499,
+      "dollar_volume": 1462163087.385,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 584.51,
+      "resistance": 592.95,
+      "bias": 0.013660894374758259,
+      "bias_atr": 1.0533434955005705,
+      "heat": "正常區間",
+      "rsi": 61.068315464215445,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "AMD": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 466.25,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.07770110107673317,
+      "dollar_volume": 8070615605.647499,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 459.07,
+      "resistance": 469.6707692435466,
+      "bias": -0.007283334343025194,
+      "bias_atr": -0.10894718253834176,
+      "heat": "正常區間",
+      "rsi": 48.94682772993642,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "MU": {
+      "status": "跌深觀察",
+      "reason": "等待1H SAR翻多、動能回升及合理盈虧比",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 680.21,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.07893458132881975,
+      "dollar_volume": 20571971150.27875,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        }
+      },
+      "support": 672.47,
+      "resistance": 732.95,
+      "bias": -0.08297057771913463,
+      "bias_atr": -1.1516183344843458,
+      "heat": "正常區間",
+      "rsi": 41.55559696918367,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "ARM": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 171.57,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.08133000716761364,
+      "dollar_volume": 606797444.1225,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        }
+      },
+      "support": 169.65,
+      "resistance": 177.93667072088448,
+      "bias": -0.0357805431285797,
+      "bias_atr": -0.5084491699345307,
+      "heat": "正常區間",
+      "rsi": 45.65493855076373,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "TSLA": {
+      "status": "等待確認",
+      "reason": "尚無明確方向；等待1H SAR及15m動能確認",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 389.78,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.04563346421155768,
+      "dollar_volume": 8560337443.6425,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 384.72790200000003,
+      "resistance": 389.92130884513927,
+      "bias": 0.014935612766136197,
+      "bias_atr": 0.3714877843007141,
+      "heat": "正常區間",
+      "rsi": 53.430446319077674,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "PLTR": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 210.44,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.04547255425970078,
+      "dollar_volume": 2395377646.34,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 206.86,
+      "resistance": 216.19,
+      "bias": 0.07219358800850784,
+      "bias_atr": 1.8053671363339483,
+      "heat": "正常區間",
+      "rsi": 67.5469168641475,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "CRDO": {
+      "status": "跌深觀察",
+      "reason": "等待1H SAR翻多、動能回升及合理盈虧比",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 87.67,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.12712450685322402,
+      "dollar_volume": 446672494.39,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 86.06,
+      "resistance": 92.39,
+      "bias": -0.10072326675684196,
+      "bias_atr": -0.9836972910840238,
+      "heat": "正常區間",
+      "rsi": 39.00549371258789,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "ALAB": {
+      "status": "等待確認",
+      "reason": "尚無明確方向；等待1H SAR及15m動能確認",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 193.08,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.1058444797101927,
+      "dollar_volume": 550141875.48,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 188.78,
+      "resistance": 201.47,
+      "bias": -0.0630554851552746,
+      "bias_atr": -0.6805365327287983,
+      "heat": "正常區間",
+      "rsi": 43.87531682453422,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "TER": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 215.25,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.08357595389115292,
+      "dollar_volume": 477339229.62,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 212.5532451514327,
+      "resistance": 223.0,
+      "bias": -0.06007287192445654,
+      "bias_atr": -0.8212982990629806,
+      "heat": "正常區間",
+      "rsi": 42.516446811383,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "ASX": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 30.525,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.07503502246140417,
+      "dollar_volume": 195267024.34,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        }
+      },
+      "support": 30.37523018681089,
+      "resistance": 31.19,
+      "bias": -0.03864032002959461,
+      "bias_atr": -0.6207173768934205,
+      "heat": "正常區間",
+      "rsi": 43.81352491441641,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "CRL": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 358.485,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.041843932153337385,
+      "dollar_volume": 169968433.04,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        }
+      },
+      "support": 354.26,
+      "resistance": 365.495,
+      "bias": 0.02790640961952562,
+      "bias_atr": 0.8045532344227434,
+      "heat": "正常區間",
+      "rsi": 59.27362353441516,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "INTC": {
+      "status": "趨勢偏弱",
+      "reason": "日線及1H SAR偏空；觀察止跌，不是做空指令",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 55.51,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.0804722019219629,
+      "dollar_volume": 3576322010.0025,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        }
+      },
+      "support": 54.79,
+      "resistance": 57.38810898210391,
+      "bias": -0.032726448308125766,
+      "bias_atr": -0.48690548773823233,
+      "heat": "正常區間",
+      "rsi": 43.989593704386266,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "AEHR": {
+      "status": "等待確認",
+      "reason": "尚無明確方向；等待1H SAR及15m動能確認",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 44.45,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.12245372580884811,
+      "dollar_volume": 56381251.135,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 43.54,
+      "resistance": 49.45408423539907,
+      "bias": -0.10118647049614482,
+      "bias_atr": -0.9366080810076979,
+      "heat": "正常區間",
+      "rsi": 41.82997944569826,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "CRCL": {
+      "status": "跌深觀察",
+      "reason": "等待1H SAR翻多、動能回升及合理盈虧比",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 43.87,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.09501500331918637,
+      "dollar_volume": 294496158.06499994,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        }
+      },
+      "support": 42.98,
+      "resistance": 46.07,
+      "bias": -0.060806026351518105,
+      "bias_atr": -0.7839220577059416,
+      "heat": "正常區間",
+      "rsi": 38.35035568086401,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "BTI": {
+      "status": "趨勢偏弱",
+      "reason": "日線及1H SAR偏空；觀察止跌，不是做空指令",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 57.76,
+      "class": "STANDARD",
+      "atr_pct": 0.019949692221422274,
+      "dollar_volume": 155648528.58999997,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 57.584,
+      "resistance": 58.17,
+      "bias": -0.009466030026628602,
+      "bias_atr": -0.5441378909306457,
+      "heat": "正常區間",
+      "rsi": 45.49441544911863,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "QQQ": {
+      "status": "趨勢偏強",
+      "reason": "等待回測支撐或放量突破；仍須通過進場及盈虧比檢查",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 662.47,
+      "class": "STANDARD",
+      "atr_pct": 0.025710400532340343,
+      "dollar_volume": 22055511761.260002,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 656.97,
+      "resistance": 664.5309885795199,
+      "bias": -0.0031014183159845388,
+      "bias_atr": -0.13730301102390105,
+      "heat": "正常區間",
+      "rsi": 48.92214772308003,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "SPY": {
+      "status": "趨勢偏強",
+      "reason": "等待回測支撐或放量突破；仍須通過進場及盈虧比檢查",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 723.11,
+      "class": "STANDARD",
+      "atr_pct": 0.01681603340103569,
+      "dollar_volume": 27166369806.385002,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 718.71,
+      "resistance": 726.6336209924575,
+      "bias": -0.004849240236977748,
+      "bias_atr": -0.31617240074059205,
+      "heat": "正常區間",
+      "rsi": 47.369851264452706,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "SOXX": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 135.62,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.05800563423443956,
+      "dollar_volume": 4251864661.9125004,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        }
+      },
+      "support": 134.345,
+      "resistance": 139.8087381725297,
+      "bias": -0.02996048907444271,
+      "bias_atr": -0.588610839792819,
+      "heat": "正常區間",
+      "rsi": 45.26523744521816,
+      "active": true,
+      "ready": true,
+      "latest": true
+    },
+    "SOXS": {
+      "status": "等待確認",
+      "reason": "尚無明確方向；等待1H SAR及15m動能確認",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 41.87,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.20440151346448487,
+      "dollar_volume": 3111117997.4287004,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        }
+      },
+      "support": 36.9101,
+      "resistance": 42.42754964158291,
+      "bias": -0.013141217117013548,
+      "bias_atr": -0.07636584016798867,
+      "heat": "正常區間",
+      "rsi": 48.20737288668036,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "SQQQ": {
+      "status": "趨勢偏弱",
+      "reason": "日線及1H SAR偏空；觀察止跌，不是做空指令",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 41.43,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.07702622141872711,
+      "dollar_volume": 1878983266.6725001,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        }
+      },
+      "support": 38.4,
+      "resistance": 42.1585605820725,
+      "bias": -0.01728143874016208,
+      "bias_atr": -0.24221569896996972,
+      "heat": "正常區間",
+      "rsi": 47.718795499970895,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "AXTI": {
+      "status": "跌深觀察",
+      "reason": "等待1H SAR翻多、動能回升及合理盈虧比",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 30.62,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.14548086514502895,
+      "dollar_volume": 180113989.07999998,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        }
+      },
+      "support": 30.33,
+      "resistance": 33.897,
+      "bias": -0.1343552232303793,
+      "bias_atr": -1.0791753471544765,
+      "heat": "正常區間",
+      "rsi": 39.879227617995106,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "NVTS": {
+      "status": "跌深觀察",
+      "reason": "等待1H SAR翻多、動能回升及合理盈虧比",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 6.53,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.10393653571054465,
+      "dollar_volume": 55616154.644999996,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 6.45,
+      "resistance": 7.09,
+      "bias": -0.0940670752484386,
+      "bias_atr": -1.0556971162951472,
+      "heat": "正常區間",
+      "rsi": 40.19878496043897,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "PAYS": {
+      "status": "等待確認",
+      "reason": "尚無明確方向；等待1H SAR及15m動能確認；歷史缺漏1日",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 14.14,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.060177291211737705,
+      "dollar_volume": 11523788.325000001,
+      "history_sessions": 220,
+      "missing_sessions": 1,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BEAR_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 14.079459481794002,
+      "resistance": 14.188092935425612,
+      "bias": -0.0033896687627080757,
+      "bias_atr": -0.0537459429934898,
+      "heat": "正常區間",
+      "rsi": 51.70950823945127,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "NET": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 410.54,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.060766883385656015,
+      "dollar_volume": 1528859928.4099998,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 396.16,
+      "resistance": 428.15,
+      "bias": 0.1022988421099027,
+      "bias_atr": 1.7684645952759375,
+      "heat": "正常區間",
+      "rsi": 64.8831911512651,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "SAIL": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 29.44,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.05966461274539624,
+      "dollar_volume": 172574750.89,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 27.94,
+      "resistance": 30.6419,
+      "bias": 0.10883416221414444,
+      "bias_atr": 1.9007361733710417,
+      "heat": "正常區間",
+      "rsi": 67.02820423369937,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "FFIV": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 465.99,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.046016306019119116,
+      "dollar_volume": 443532301.94,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        }
+      },
+      "support": 450.41,
+      "resistance": 480.14,
+      "bias": 0.09206718304815875,
+      "bias_atr": 2.118607394603452,
+      "heat": "🥵偏熱",
+      "rsi": 73.25068736603153,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "OKTA": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 248.905,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.06660620828268882,
+      "dollar_volume": 550565065.935,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 238.2419,
+      "resistance": 263.9999,
+      "bias": 0.10933028379720655,
+      "bias_atr": 1.7892346739648108,
+      "heat": "正常區間",
+      "rsi": 66.24133410504781,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "ZETA": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 36.44,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.057111311461983214,
+      "dollar_volume": 98226186.7825,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 36.0357084321465,
+      "resistance": 37.74,
+      "bias": 0.01121919300170715,
+      "bias_atr": 0.21266768191878715,
+      "heat": "正常區間",
+      "rsi": 53.53730992130751,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "FROG": {
+      "status": "趨勢偏強",
+      "reason": "等待回測支撐或放量突破；仍須通過進場及盈虧比檢查",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 124.74,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.06526418475583486,
+      "dollar_volume": 202354825.41,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 119.0,
+      "resistance": 126.92,
+      "bias": 0.07485221691186084,
+      "bias_atr": 1.3125025160318744,
+      "heat": "正常區間",
+      "rsi": 61.65450559333975,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "MANH": {
+      "status": "趨勢偏弱",
+      "reason": "日線及1H SAR偏空；觀察止跌，不是做空指令",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 238.74,
+      "class": "STANDARD",
+      "atr_pct": 0.031906243860146496,
+      "dollar_volume": 79930715.99625,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 232.0501,
+      "resistance": 239.51716592329063,
+      "bias": -0.003244719101008098,
+      "bias_atr": -0.10604907999450237,
+      "heat": "正常區間",
+      "rsi": 48.15072646180944,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "SHOP": {
+      "status": "等待回測",
+      "reason": "日線偏多、1H SAR偏空；等待重新轉強",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 172.09,
+      "class": "HIGH_VOL",
+      "atr_pct": 0.05117521372262712,
+      "dollar_volume": 1223661651.2,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": -1,
+          "mom": "BEAR_STRONG"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 169.3,
+      "resistance": 180.43,
+      "bias": 0.03536257047036684,
+      "bias_atr": 0.7274465333161059,
+      "heat": "正常區間",
+      "rsi": 59.23491220589336,
+      "active": false,
+      "ready": true,
+      "latest": true
+    },
+    "AMZN": {
+      "status": "趨勢偏強",
+      "reason": "等待回測支撐或放量突破；仍須通過進場及盈虧比檢查",
+      "at": "2026-12-31T21:00:00+00:00",
+      "price": 269.89,
+      "class": "STANDARD",
+      "atr_pct": 0.03327173996709039,
+      "dollar_volume": 6159224638.01,
+      "history_sessions": 221,
+      "missing_sessions": 0,
+      "tf": {
+        "W": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_STRONG"
+        },
+        "D": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        },
+        "4H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": -1,
+          "mom": "BULL_WEAK"
+        },
+        "1H": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": -1,
+          "sar": 1,
+          "mom": "BEAR_WEAK"
+        },
+        "15m": {
+          "ready": true,
+          "at": "2026-12-31T21:00:00+00:00",
+          "p1": 1,
+          "sar": 1,
+          "mom": "BULL_STRONG"
+        }
+      },
+      "support": 267.47,
+      "resistance": 275.43,
+      "bias": 0.017878967812910318,
+      "bias_atr": 0.6744929978367615,
+      "heat": "正常區間",
+      "rsi": 57.71399799056461,
+      "active": false,
+      "ready": true,
+      "latest": true
+    }
+  },
+  "diagnostic_summary_version": "10.0-beta.3"
 }
