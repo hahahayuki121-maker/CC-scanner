@@ -79,10 +79,27 @@ class BetaTests(unittest.TestCase):
         ss=m.r.sessions('2026-01-02','2026-04-01');g=[m.r.session_grid(x) for x in ss];idx=g[0].append(g[1:]);cut=g[-1][5];idx=idx[idx+m.STEP<=cut];v=100+np.arange(len(idx))*.01
         raw=pd.DataFrame({'Open':v,'High':v+.2,'Low':v-.2,'Close':v,'Volume':100000.},index=idx);b,_=m.regular_live(raw,ss,cut);(d,h),mt=m.live_features(b,cut)
         self.assertNotIn(str(ss[-1].date()),d.index);self.assertEqual(h.index[-1],g[-1][4]);self.assertLess(mt['4H'].index[-1],g[-1][0]);self.assertEqual(mt['15m'].index[-1],cut)
-    def test_batch_multi_pagination(self):
-        z=Mock(ok=True,status_code=200);z.json.return_value={'bars':{'NVDA':[{'t':m.stamp(self.g[0]),'o':100,'h':101,'l':99,'c':100,'v':100}]},'next_page_token':None}
-        with patch.object(m,'headers',return_value={}),patch.object(m.r,'paced_get',return_value=z):
-            got,err=m.fetch_batch(['NVDA','AEP'],self.g[0],self.g[2]);self.assertIn('NVDA',got);self.assertIn('AEP',err)
+    def test_batch_independent_pagination(self):
+        def response(bars,token=None):
+            z=Mock(ok=True,status_code=200);z.json.return_value={'bars':bars,'next_page_token':token};return z
+        def bar(t):return {'t':m.stamp(t),'o':100,'h':101,'l':99,'c':100,'v':100}
+        calls=[]
+        def fake(url,**kw):
+            calls.append((url,kw['params'].get('page_token')))
+            if '/AEP/' in url:return response([])
+            if kw['params'].get('page_token'):return response([bar(self.g[1])])
+            return response([bar(self.g[0])],'page2')
+        with patch.dict(os.environ,{'ALPACA_KEY':'test','ALPACA_SECRET':'test'}),patch.object(m.r,'paced_get',side_effect=fake):
+            got,err=m.fetch_batch(['NVDA','AEP','AVGO'],self.g[0],self.g[2]);self.assertEqual(set(got),{'NVDA','AVGO'});self.assertIn('AEP',err);self.assertEqual(len(got['NVDA']),2);self.assertEqual(len(calls),5)
+    def test_batch_failure_isolated(self):
+        raw=self.raw[m.r.COLS]
+        with patch.object(m,'headers',return_value={}),patch.object(m.r,'fetch_alpaca',side_effect=[ValueError('pagination limit'),raw]):
+            got,err=m.fetch_batch(['NVDA','AEP'],self.g[0],self.g[2]);self.assertEqual(set(got),{'AEP'});self.assertEqual(len(got['AEP']),2);self.assertEqual(err,{'NVDA':'pagination limit'})
+    def test_beta1_state_migration(self):
+        self.s['version']='10.0-beta.1';self.s['seen']['keep']='date';self.p['positions']['NVDA']=self.pos();self.p['trades'].append({'pnl':1});self.s['cursor']=m.stamp(self.t)
+        old=json.loads(json.dumps(self.s));m.check_state(self.s);old['version']=m.VERSION;self.assertEqual(self.s,old)
+    def test_missing_index_no_new_fill(self):
+        self.p['pending']['x']=self.c;self.bars['QQQ']=self.bars['QQQ'].drop(self.t);self.step();self.assertFalse(self.p['positions']);self.assertEqual(self.p['skips']['missing_market_index_bar'],1)
     def test_public_json_serializable(self):
         self.p['pending']['x']=self.c;self.step();json.dumps(self.s,allow_nan=False)
 
