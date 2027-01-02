@@ -103,4 +103,43 @@ class BetaTests(unittest.TestCase):
     def test_public_json_serializable(self):
         self.p['pending']['x']=self.c;self.step();json.dumps(self.s,allow_nan=False)
 
+
+class Beta3Tests(unittest.TestCase):
+    def setUp(self):
+        self.t=pd.Timestamp('2027-01-02T09:30:00Z');self.s=m.initial();self.w={'extras':{}};self.g=m.expected_grid(m.r.sessions('2026-12-20',self.t),self.t);self.latest=self.g[-1]
+    def make_tf(self,unknown=None):
+        ix=pd.DatetimeIndex([self.latest+m.STEP]);df=pd.DataFrame({'MOM':[1.],'P1_DIR':[1],'SAR_DIR':[1],'MOM_STATE':['BULL_STRONG']},index=ix)
+        return {k:df.copy() if k!=unknown else df.iloc[:0] for k in m.TF}
+    def make_inputs(self):
+        ix=pd.date_range('2026-01-01',periods=60);d=pd.DataFrame({'Open':100.,'High':110.,'Low':95.,'Close':100.,'ATR':4.,'Volume':1e6,'MA20':100.,'MA50':99.,'P1':95.,'SAR':98.,'RSI':50.},index=ix)
+        h=d.copy();b=pd.DataFrame({'Close':[105.]},index=pd.DatetimeIndex([self.latest]));return (d,h),b
+    def make_diag(self,unknown=None):
+        f,b=self.make_inputs();return m.diagnostic('MU',f,self.make_tf(unknown),b,self.t,{},[],self.latest,True)
+    def test_beta2_migration_keeps_ledger(self):
+        self.s['version']='10.0-beta.2';self.s['portfolios']['VWAP_BASE']['trades']=[{'net_r':1.}];self.s['seen']={'old':'x'};self.s['reviews']={'NET':{'status':'OBSERVE_ONLY'}};old=json.loads(json.dumps(self.s));m.check_state(self.s);old['version']=m.VERSION;self.assertEqual(self.s,old)
+    def test_tf_warmup(self):
+        z=self.make_diag('W');self.assertEqual(z['status'],'暖機不足');self.assertFalse(z['ready']);self.assertFalse(z['tf']['W']['ready']);self.assertTrue(z['tf']['D']['ready']);self.assertIn('僅觀察',m.detail_text('MU',z))
+    def test_tf_closed_only(self):
+        z=m.tf_snapshot(self.make_tf(),self.latest);self.assertFalse(any(x['ready'] for x in z.values()))
+    def test_diagnosis_structural_levels_and_chinese(self):
+        z=self.make_diag();self.assertEqual(z['status'],'趨勢偏強');self.assertEqual(z['support'],100.);self.assertEqual(z['resistance'],110.);self.assertTrue(z['ready']);txt=m.detail_text('MU',z);self.assertIn('多頭增強',txt);self.assertNotIn('BULL_STRONG',txt);self.assertIn('未核對TV',txt);json.dumps(z,allow_nan=False)
+    def test_error_never_ready(self):
+        z=m.diagnostic('MU',None,None,None,self.t,{'MU':'page limit'},[],self.latest,True);self.assertEqual(z['status'],'資料異常');self.assertFalse(z['active']);self.assertNotIn('price',z)
+    def test_review_weighting(self):
+        z={'runs':[{'gate':'BASE','delay':15,'bps':5,'n':1,'expectancy_r':2.,'unresolved':0},{'gate':'BASE','delay':15,'bps':5,'n':2,'expectancy_r':-1.,'unresolved':1},{'gate':'BASE','delay':60,'bps':5,'n':10,'expectancy_r':9.,'unresolved':0}]};self.assertEqual(m.review_stats(z),(3,0.,1))
+    def test_group_split(self):
+        rows=[f'{i:02d} '+('測'*40) for i in range(15)];m.grouped_notice(self.s,'batch','總覽',rows,self.t,limit=160);txt='\n'.join(x['text'] for x in self.s['outbox'].values());self.assertTrue(all(r in txt for r in rows));self.assertGreater(len(self.s['outbox']),1)
+    def test_diagnose_only_saved(self):
+        self.s['diagnostics']={'MU':self.make_diag()};old=json.loads(json.dumps(self.s['portfolios']));
+        with patch.object(m,'fetch_batch',side_effect=AssertionError('no API')):m.query_diagnostics(self.s,'MU,NET',self.t)
+        self.assertEqual(self.s['portfolios'],old);txt='\n'.join(x['text'] for x in self.s['outbox'].values());self.assertIn('非即時',txt);self.assertIn('NET｜無已保存診斷',txt)
+    def test_overview_dedup_and_review_summary(self):
+        f,b=self.make_inputs();syms=['MU','NET'];self.w['extras']={'NET':{}};self.s['reviews']={'NET':{'status':'OBSERVE_ONLY','runs':[]}};args=(self.s,self.w,syms,{k:f for k in syms},{k:self.make_tf() for k in syms},{k:b for k in syms},self.t,{}, {},self.latest,self.t,[]);m.diagnostic_reports(*args);self.assertEqual(len(self.s['outbox']),2);self.assertIn('NET','\n'.join(x['text'] for x in self.s['outbox'].values()));m.diagnostic_reports(*args);self.assertEqual(len(self.s['outbox']),2)
+    def test_weekend_skip_and_force_review(self):
+        self.s['diagnostics']={'MU':{}};self.s['last_run']={'version':m.VERSION,'rth_latest':m.stamp(self.latest),'index_ready':True,'errors':{}};self.assertFalse(m.should_scan(self.s,self.w,self.t,'scan',False,[]));self.assertFalse(m.should_scan(self.s,self.w,self.t,'scan',True,[]));self.assertTrue(m.should_scan(self.s,self.w,self.t,'review',False,[]));self.assertTrue(m.should_scan(self.s,self.w,self.t,'history',False,[]));self.assertTrue(m.should_scan(self.s,self.w,self.t,'scan',False,['NET']))
+    def test_weekend_missed_close_catchup(self):
+        self.s['diagnostics']={'MU':{}};self.s['last_run']={'version':m.VERSION,'rth_latest':m.stamp(self.latest-m.STEP),'index_ready':True,'errors':{}};self.assertTrue(m.should_scan(self.s,self.w,self.t,'scan',True,[]))
+    def test_first_version_manual_scan(self):
+        self.s['last_run']={'version':'10.0-beta.2','eligible':45};self.assertTrue(m.should_scan(self.s,self.w,self.t,'scan',False,[]));self.assertFalse(m.should_scan(self.s,self.w,self.t,'scan',True,[]))
+
 if __name__=='__main__':unittest.main()
