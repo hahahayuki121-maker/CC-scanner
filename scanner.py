@@ -384,7 +384,8 @@ def crypto(s,t):
         old=s['crypto'].get(pair,{});levels=[.038,.05] if pair=='ETHXBT' else [];cross=[v for v in levels if 'price' in old and (old['price']<v<=price or old['price']>=v>price)]
         ctx=contexts[pair];changed=old.get('ctx',{}).get('4H')!=ctx.get('4H')
         if cross or changed or t.hour==0:
-            emit(s,f'crypto:{pair}:{at}',f'₿ {pair} 現貨監控（Kraken，非永續）｜{price:.6g}\n1H收盤時間 {ts(at).tz_convert('Asia/Taipei').strftime('%Y-%m-%d %H:%M')} 台灣\n'+ ' '.join(f'{k}:{v}' for k,v in ctx.items())+ ('\n跨越關卡 '+str(cross) if cross else '')+'\nBREAK／半木夏未驗證，不發交易推薦。',t)
+            local_at = ts(at).tz_convert("Asia/Taipei").strftime("%Y-%m-%d %H:%M")
+            emit(s,f'crypto:{pair}:{at}',f'₿ {pair} 現貨監控（Kraken，非永續）｜{price:.6g}\n1H收盤時間 {local_at} 台灣\n'+ ' '.join(f'{k}:{v}' for k,v in ctx.items())+ ('\n跨越關卡 '+str(cross) if cross else '')+'\nBREAK／半木夏未驗證，不發交易推薦。',t)
         s['crypto'][pair]={'price':price,'at':at,'ctx':ctx}
     if not lasts:emit(s,f'crypto-error:{t.date()}','⚠️ 加密現貨資料不可用；未產生訊號。',t)
 
