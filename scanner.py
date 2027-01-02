@@ -3,7 +3,7 @@ Shared signal/indicator functions: frozen weekend v0.5. No broker orders.
 Public-state deployment: only synthetic positions, user-supplied ticker names,
 notifications and derived audit records; never secrets, actual holdings or raw bars.
 """
-import argparse, json, math, os, re, time, hashlib, copy
+import argparse, json, math, os, re, time, hashlib, copy, html
 from pathlib import Path
 from collections import Counter
 import pandas as pd
@@ -11,7 +11,7 @@ import numpy as np
 import requests
 import cc_weekend_research as r
 
-VERSION='10.0-beta.3'; ROOT=Path(__file__).resolve().parent
+VERSION='10.0-beta.3.1'; ROOT=Path(__file__).resolve().parent
 STATE=ROOT/'cc_beta_state.json'; WATCH=ROOT/'cc_watchlist.json'
 PROFILES={'VWAP_BASE':('VWAP_ONLY',False),'VWAP_MTF':('VWAP_ONLY',True),'GUARDED_BASE':('FULL',False)}
 EXCLUDED={'00662':'台股資料源未接','BTC':'獨立加密監控','ANT':'身分待核','SPCX':'身分待核','AGLT':'身分待核','WOLF':'重整待核'}
@@ -27,7 +27,7 @@ def write(path,data):
     tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(data,ensure_ascii=False,indent=2,allow_nan=False)+'\n');tmp.replace(path)
 def initial():return {'schema':1,'version':VERSION,'cursor':None,'seen':{},'outbox':{},'delivered':{},'reviews':{},'portfolios':{k:{'balance':5000.,'positions':{},'pending':{},'trades':[],'last_exit':{},'daily':{},'skips':{}} for k in PROFILES},'crypto':{},'last_run':None}
 def check_state(s):
-    if s.get('schema')!=1 or s.get('version') not in (VERSION,'10.0-beta.1','10.0-beta.2') or set(s.get('portfolios',{}))!=set(PROFILES):raise ValueError('state schema/version mismatch; do not reset ledger')
+    if s.get('schema')!=1 or s.get('version') not in (VERSION,'10.0-beta.1','10.0-beta.2','10.0-beta.3') or set(s.get('portfolios',{}))!=set(PROFILES):raise ValueError('state schema/version mismatch; do not reset ledger')
     # Compatible schema: preserve every ledger, cursor, outbox and acknowledgement.
     s['version']=VERSION
     return s
@@ -41,9 +41,41 @@ def add_watch(w,value,t):
             w['extras'][sym]={'added_at':stamp(t),'status':'OBSERVE_ONLY'}
     return [x for x in syms if x in w['extras']]
 
-def emit(s,key,message,t):
+def emit(s,key,message,t,priority=None,group=None):
     if key in s['seen']:return
-    s['seen'][key]=stamp(t);s['outbox'][key]={'text':message,'at':stamp(t),'silent':ts(t).tz_convert('Asia/Taipei').hour<7}
+    s['seen'][key]=stamp(t)
+    urgent=priority=='urgent' or (priority is None and key.startswith(('fill:','exit:','sar:','freeze:','revised:','market-failure:','crypto-error:')))
+    if group:
+        g='merged:'+hashlib.sha256((group+'|'+stamp(t)).encode()).hexdigest()[:24]
+        if g in s['outbox'] and not s['outbox'][g].get('part',0):
+            item=s['outbox'][g];item['text']+='\n━━━━━━━━━━━━━\n'+message;item['aliases'].append(key);item['silent']=item['silent'] and not urgent;return
+        if g not in s['seen']:
+            s['seen'][g]=stamp(t);s['outbox'][g]={'text':message,'at':stamp(t),'silent':not urgent,'aliases':[key]};return
+    s['outbox'][key]={'text':message,'at':stamp(t),'silent':not urgent}
+
+# Telegram supports bold and monospace, not arbitrary font colors.  Escape all
+# external strings before applying our own formatting; preserve plain text in state.
+def rich_text(text):
+    result=[]
+    for i,line in enumerate(text.split('\n')):
+        x=html.escape(line,quote=False)
+        if i==0 or line.startswith(('🎫','🟢','🔴','🛡️','📋','📗','📘','⚠️','🌅','🔔','📡','🇺🇸','₿','🧪')):x='<b>'+x+'</b>'
+        elif line.startswith(('💰','📊','🧱','🎯','⏰')):
+            x=re.sub(r'(?<![\w;])[-+−]?\$?\d[\d,.]*(?:%|R|x|m)?',lambda m:'<code>'+m.group(0)+'</code>',x)
+        result.append(x)
+    return '\n'.join(result)
+
+def split_message(text,limit=3000):
+    # Measure UTF-16 units (emoji occupy 2) and retain every character.
+    chunks=[];buf='';size=0
+    for line in text.splitlines(keepends=True):
+        for ch in line:
+            n=2 if ord(ch)>65535 else 1
+            if size+n>limit:chunks.append(buf);buf='';size=0
+            buf+=ch;size+=n
+        if size>=limit:chunks.append(buf);buf='';size=0
+    if buf or not chunks:chunks.append(buf)
+    return chunks
 
 def headers():
     if not os.getenv('ALPACA_KEY') or not os.getenv('ALPACA_SECRET'):raise ValueError('missing Alpaca credentials')
@@ -146,7 +178,11 @@ def tf_snapshot(mt,t):
         out[k]={'ready':True,'at':stamp(x.name),'p1':int(x.P1_DIR),'sar':int(x.SAR_DIR),'mom':str(x.MOM_STATE)}
     return out
 def tf_text(k,z):
-    return f'{k} 暖機不足' if not z.get('ready') else f'{k} P1{direction(z["p1"])}｜{MOM_ZH.get(z["mom"],"未知")}｜SAR{direction(z["sar"])}'
+    if not z.get('ready'):return f'{k} ⚪ 暖機不足'
+    p='🟢' if z['p1']==1 else '🔴';sar='🟢' if z['sar']==1 else '🔴'
+    mom={'BULL_STRONG':'🟢','BULL_WEAK':'🟢','BEAR_STRONG':'🔴','BEAR_WEAK':'🟠'}.get(z['mom'],'⚪')
+    return f'{k} {p}P1{direction(z["p1"])}｜{mom}{MOM_ZH.get(z["mom"],"未知")}｜{sar}SAR{direction(z["sar"])}'
+
 def context(mt,t):return '\n'.join(tf_text(k,z) for k,z in tf_snapshot(mt,t).items())
 def price_levels(d,h,price):
     # Observed structural levels, not a trading signal. No artificial target.
@@ -189,21 +225,18 @@ def review_line(sym,z):
     avg_txt=f'{avg:+.2f}R' if avg is not None else '無績效可估'
     return f'{sym}｜{CLASS_ZH.get(z.get("class"),"未分類")}｜{z.get("history_sessions",0)}交易日｜一般{n}筆 {avg_txt}｜多週期{mn}筆｜{label}｜主要限制：{top}'
 def detail_text(sym,z,review=None):
-    at=localtime(z['at']) if z.get('at') else '未知';lines=[f'📋 {sym}｜{z["status"]}',f'行情 {at} 台灣｜延遲SIP／最後已收RTH K線']
+    at=localtime(z['at']) if z.get('at') else '未知';lines=[f'🇺🇸 🟡 [{z["status"]}] {sym}']
     if z.get('price') is not None:
-        bias=z.get('bias');bias_txt='未知' if bias is None else f'{bias:+.1%}'
-        atr=z.get('atr_pct');atr_txt='未知' if atr is None else f'{atr:.1%}'
-        lines.extend([f'收盤 ${fmt(z["price"])}｜{CLASS_ZH.get(z.get("class"),"未知")}｜日ATR {atr_txt}',f'距日EMA20 {bias_txt} {z["heat"]}（±2日ATR示意門檻）',f'支撐參考 {fmt(z["support"])}｜壓力參考 {fmt(z["resistance"])}（歷史結構，非成交價）'])
-    lines.extend(tf_text(k,z['tf'][k]) for k in TF)
-    lines.append(z['reason']);lines.append('原有模擬候選池；仍須驗證進場／市場風控' if z.get('active') and z.get('ready') else '僅觀察；不安排模擬新單')
+        bias=z.get('bias');bias_txt='未知' if bias is None else f'{bias:+.2%}'
+        atr=z.get('atr_pct');atr_txt='未知' if atr is None else f'{atr:.2%}'
+        lines.extend([f'💰 收盤 {fmt(z["price"])}｜EMA20乖離 {bias_txt} {z["heat"]}',f'📊 RSI {fmt(z.get("rsi"),1)}｜日ATR {atr_txt}｜{CLASS_ZH.get(z.get("class"),"未知")}',f'🧱 支撐 {fmt(z["support"])}｜🎯 壓力 {fmt(z["resistance"])}（參考）'])
+    lines.append('━━━━━━━━━━━━━');lines.extend(tf_text(k,z['tf'][k]) for k in TF)
+    lines.append('━━━━━━━━━━━━━');lines.append('🎫 [等待] '+z['reason']);lines.append('原有模擬候選池；仍須驗證進場／市場風控' if z.get('active') and z.get('ready') else '僅觀察；不安排模擬新單')
     if review:
-        lines.append('歷史：'+review_line(sym,review))
-        for x in review.get('runs',[]):
-            if x['gate']=='BASE' and x['delay']==15 and x['bps']==5:
-                label='前段' if x['window']=='earlier' else '近期'
-                lines.append(f'{label} {x["n"]}筆｜平均淨R {fmt(x["expectancy_r"])}｜PF {fmt(x["pf"])}｜未結算 {x["unresolved"]}')
+        lines.append('📊 歷史：'+review_line(sym,review))
     else:lines.append('歷史：未保存此股獨立策略統計，不代表零交易')
-    lines.append('未核對TV；上述為行情診斷，非買賣指令。');return '\n'.join(lines)
+    lines.extend([f'⏰ {at} TWN｜延遲SIP／最後已收RTH K線','未核對TV；上述為行情診斷，非買賣指令。']);return '\n'.join(lines)
+
 def grouped_notice(s,key,header,rows,t,limit=3200):
     # Split before Telegram truncation, never discard the remaining tickers.
     parts=[];buf=header
@@ -212,36 +245,31 @@ def grouped_notice(s,key,header,rows,t,limit=3200):
         buf+='\n'+line
     if buf!=header or not parts:parts.append(buf)
     for i,body in enumerate(parts):emit(s,f'{key}:{i}',body+f'\n({i+1}/{len(parts)})' if len(parts)>1 else body,t)
+def overview_lines(diag,latest,heading='等待'):
+    ready=sum(z.get('ready',False) for z in diag.values());counts={k:sum(z.get('tf',{}).get(k,{}).get('ready',False) for z in diag.values()) for k in TF}
+    labels=('跌深觀察','等待回測','趨勢偏強');chosen=[]
+    for label in labels:
+        for sym,z in diag.items():
+            if z.get('status')==label and len(chosen)<5:chosen.append((sym,z))
+    lines=[f'⏰ {localtime(latest+STEP)} TWN｜延遲SIP','🟢 有效新交易機會：未確認（本頁僅技術診斷）','━━━━━━━━━━━━━','🟡 優先觀察']
+    lines.extend(f'• {sym}｜{z["status"]}｜{z["reason"]}' for sym,z in chosen)
+    if not chosen:lines.append('無符合觀察分類')
+    lines.extend([f'⚪ 其餘 {len(diag)-len(chosen)} 檔：等待／觀察',f'🛡️ 五週期就緒 {ready}/{len(diag)}｜'+' '.join(f'{k} {n}/{len(diag)}' for k,n in counts.items()),'🎫 [等待] 不把趨勢偏強視為買訊。TV未核對。'])
+    return lines
+
 def diagnostic_reports(s,w,syms,frames,mt,bars,cut,errors,missing,latest,t,reviewed):
-    prev=s.get('diagnostics',{});old_summary=s.get('diagnostic_summary_version')
-    diag={sym:diagnostic(sym,frames.get(sym),mt.get(sym),bars.get(sym),cut,errors,missing.get(sym,[]),latest,sym in r.ACTIVE) for sym in syms}
-    s['diagnostics']=diag
-    ds=str(latest.tz_convert('America/New_York').date());groups={}
-    for sym,z in diag.items():groups.setdefault(z['status'],[]).append(sym)
-    # First scan each version + each completed RTH session; no hourly full report.
-    is_close=latest+STEP==r.CAL.session_close(pd.Timestamp(ds))
-    ready=sum(z.get('ready',False) for z in diag.values());notready=[k for k,z in diag.items() if not z.get('ready')]
-    counts={k:sum(z['tf'][k].get('ready',False) for z in diag.values()) for k in TF}
-    if old_summary!=VERSION or is_close:
-        lines=[f'行情截至 {localtime(latest+STEP)} 台灣｜延遲SIP｜五週期就緒 {ready}/{len(syms)}','週期就緒：'+' '.join(f'{k} {n}/{len(syms)}' for k,n in counts.items())]
-        for label,items in groups.items():lines.append(label+f'（{len(items)}）：'+', '.join(items))
-        if notready:lines.append('暖機／行情不足：'+', '.join(notready))
-        lines.append('模擬候選僅原27檔的S1/S2；其餘觀察。未核對TV。')
-        grouped_notice(s,f'overview:{VERSION}:{ds}:{"close" if is_close else "initial"}','📊 股池技術總覽',lines,t)
-        s['diagnostic_summary_version']=VERSION
-    # Alert only meaningful category transition on a new closed regular bar, not on upgrade.
-    changes=[]
-    for sym,z in diag.items():
-        o=prev.get(sym,{})
-        if old_summary==VERSION and o.get('at')!=z['at'] and o.get('status') in ('趨勢偏強','等待回測','跌深觀察','趨勢偏弱','等待確認') and z['status'] in ('趨勢偏強','趨勢偏弱','跌深觀察') and o['status']!=z['status']:
-            changes.append(f'{sym} {o["status"]} → {z["status"]}｜收盤 {fmt(z.get("price"))}｜{z["reason"]}')
-    if changes:grouped_notice(s,f'diag-change:{stamp(latest)}','🔎 股池狀態變化（非交易訊號）',changes,t)
+    old_summary=s.get('diagnostic_summary_version')
+    diag={sym:diagnostic(sym,frames.get(sym),mt.get(sym),bars.get(sym),cut,errors,missing.get(sym,[]),latest,sym in r.ACTIVE) for sym in syms};s['diagnostics']=diag
+    ds=str(latest.tz_convert('America/New_York').date())
+    # Only one upgrade overview; normal sessions use the 3 planned summaries.
+    if old_summary!=VERSION:
+        grouped_notice(s,f'overview:{VERSION}:{ds}','📋 CC Scanner · 股池總覽',overview_lines(diag,latest),t);s['diagnostic_summary_version']=VERSION
     names=list(dict.fromkeys((list(w['extras']) if old_summary!=VERSION else [])+list(reviewed)))
     if names:
         rows=[]
         for sym in names:
-            z=diag.get(sym,{});rows.append(f'{sym}｜{z.get("status","資料待確認")}｜收盤 {fmt(z.get("price"))}｜{z.get("reason","")}\n  P1：'+ ' '.join(k+direction(v.get('p1')) for k,v in z.get('tf',{}).items())+'\n  '+review_line(sym,s['reviews'].get(sym)))
-        grouped_notice(s,f'review-summary:{VERSION}:{t.date()}:{hashlib.sha256("|".join(names).encode()).hexdigest()[:10]}',f'📋 新增股池總覽｜行情診斷＋歷史適配\n行情截至 {localtime(latest+STEP)} 台灣｜歷史非樣本外｜僅觀察',rows,t)
+            z=diag.get(sym,{});rows.append(f'• {sym}｜{z.get("status","資料待確認")}｜收盤 {fmt(z.get("price"))}\n  🎫 [等待] {z.get("reason","資料待確認")}\n  '+review_line(sym,s['reviews'].get(sym)))
+        grouped_notice(s,f'review-summary:{VERSION}:{t.date()}:{hashlib.sha256("|".join(names).encode()).hexdigest()[:10]}',f'📋 CC Scanner · 新股審查\n⏰ {localtime(latest+STEP)} TWN｜僅觀察',rows,t)
 
 def query_diagnostics(s,value,t):
     symbols=list(dict.fromkeys(x for x in re.split(r'[,\s]+',value.upper().strip()) if x))
@@ -286,10 +314,11 @@ def eligible_entry(c,p,t,bar,flags,gaps,opening,mt):
 
 def skip(p,reason):p['skips'][reason]=p['skips'].get(reason,0)+1
 
+EXIT_ZH={'STOP_GAP':'跳空停損','STANDING_STOP_MODEL':'硬停損','SAR_OBSERVED_EXIT':'SAR翻空出場','TIME':'持倉期限'}
 def settle(s,name,p,sym,x,t,reason,observed):
     pos=p['positions'].pop(sym);pnl=((x-pos['entry'])-(pos['entry']+x)*BPS/10000)*pos['qty'];p['balance']+=pnl
     trade={**pos,'exit':x,'exit_at':stamp(t),'net_r':pnl/(pos['risk']*pos['qty']),'pnl':pnl,'reason':reason};p['trades'].append(trade);p['last_exit'][sym]=stamp(t)
-    emit(s,f'exit:{name}:{pos["id"]}',f'📘 模擬出場 {name}｜{sym} {reason}\n{fmt(x)}｜{fmt(trade["net_r"])}R｜USD {fmt(pnl)}\n成交模型時間 {stamp(t)}；非真實成交',observed)
+    emit(s,f'exit:{name}:{pos["id"]}',f'🔴 [模擬出場] {sym}｜{EXIT_ZH.get(reason,reason)}\n💰 {fmt(x)}｜{fmt(trade["net_r"])}R｜USD {fmt(pnl)}\n🛡️ {PROFILE_ZH.get(name,name)}｜⏰ {localtime(t)} TWN｜非真實成交',observed,group=f'exit:{sym}:{stamp(t)}')
 
 def process_bar(s,name,p,t,bars,frames,mt,flags,gaps,opening,observed):
     ds=str(t.tz_convert('America/New_York').date())
@@ -297,7 +326,7 @@ def process_bar(s,name,p,t,bars,frames,mt,flags,gaps,opening,observed):
     for sym,pos in list(p['positions'].items()):
         if pos.get('frozen'):continue
         if sym not in bars or t not in bars[sym].index:
-            pos['frozen']='DATA_GAP';emit(s,f'freeze:{name}:{pos["id"]}',f'⚠️ {name} {sym} 模擬持倉資料缺漏，未結算；需人工核對',observed);continue
+            pos['frozen']='DATA_GAP';emit(s,f'freeze:{name}:{pos["id"]}',f'🔴 [風險] {sym}｜{PROFILE_ZH.get(name,name)} 模擬持倉資料缺漏，未結算；需人工核對',observed,group=f'freeze:{sym}');continue
         row=bars[sym].loc[t];o=float(row.Open)
         if o<=pos['stop']:settle(s,name,p,sym,o,t,'STOP_GAP',observed);continue
         if pos.get('exit_due') and t>=ts(pos['exit_due']):settle(s,name,p,sym,o,t,'SAR_OBSERVED_EXIT',observed);continue
@@ -321,7 +350,7 @@ def process_bar(s,name,p,t,bars,frames,mt,flags,gaps,opening,observed):
         if qty<=0:skip(p,'position_size');continue
         pos={**c,'id':key,'entry':x,'entry_at':stamp(t),'entry_session':ds,'risk':risk,'qty':qty,'anchor_at':stamp(t),'anchor_close':float(row.Close)}
         p['positions'][sym]=pos;p['daily'][ds]=p['daily'].get(ds,0)+1
-        emit(s,f'fill:{name}:{key}',f'📗 模擬成交 {name}｜{sym} {c["strategy"]}\n{fmt(x)} × {qty}｜停損 {fmt(c["stop"])}｜淨RR {fmt(rr)}\n訊號 {c["at"]}；模擬成交 {stamp(t)}；非真實成交',observed)
+        emit(s,f'fill:{name}:{key}',f'📗 [紙上成交紀錄] {sym}｜{STRATEGY_ZH.get(c["strategy"],c["strategy"])}\n💰 {fmt(x)} × {qty}｜淨RR {fmt(rr)}R\n🛡️ 停損 {fmt(c["stop"])}｜{PROFILE_ZH.get(name,name)}\n⏰ 模擬成交 {localtime(t)} TWN｜歷史成交回報，非當下買訊',observed,priority='routine',group=f'fill:{sym}:{stamp(t)}')
     # Only after open-time decisions: intrabar stops and end-of-day exits.
     # Never free capital at the opening using a stop that occurred later in that bar.
     for sym,pos in list(p['positions'].items()):
@@ -336,28 +365,55 @@ def process_bar(s,name,p,t,bars,frames,mt,flags,gaps,opening,observed):
 
 def future_slot(t):return (t+pd.Timedelta(minutes=2)).ceil('15min')
 
-def enqueue(s,c,mt,observed,cut):
+def preview_quality(c,observed,cut,bars,mt,flags,gaps):
+    # Closed-bar snapshot only; no future open or future fills. Require the
+    # original RR/price-band/opening filter using the observed close as a proxy.
+    sym=c['sym'];b=bars.get(sym)
+    if b is None or b.empty:return None
+    day=b[(b.session==c['session'])&(b.index+STEP<=cut)]
+    if len(day)<4 or day.index[-1]+STEP!=cut:return None
+    price=float(day.Close.iloc[-1]);q=r.risk_quality(price,c['stop'],c['target'],c['side'],BPS)
+    if q is None or q[1]<(2.5 if sym in r.B else 2.) or abs(price-c['ref'])>.5*c['atr']:return None
+    vol=float(day.Volume.sum())
+    if vol<=0:return None
+    vwap=float((((day.High+day.Low+day.Close)/3)*day.Volume).sum()/vol);mid=float((day.High.iloc[:4].max()+day.Low.iloc[:4].min())/2)
+    if price<max(vwap,mid):return None
+    # MTF is informational here; actual fill still uses original profile rules.
+    ok,_=r.mtf_entry_check(c,cut,mt[sym]);return price,q[1],ok,max(vwap,mid),q[0]
+
+def enqueue(s,c,mt,observed,cut,bars=None,flags=None,gaps=None):
     c={**c,'at':stamp(c['at'])};sym=c['sym'];key=f'{sym}:{c["strategy"]}:{c["at"]}';due=future_slot(observed)
-    age=(observed-ts(c['at'])).total_seconds()/60
-    q=r.risk_quality(c['ref'],c['stop'],c['target'],c['side'],BPS)
-    rr=fmt(q[1] if q else None);strategy=STRATEGY_ZH.get(c['strategy'],c['strategy'])
-    msg=f'🔎 {sym}｜{strategy}（{c["strategy"]}）｜研究訊號\n原始 {localtime(c["at"])}｜觀測 {localtime(observed)}｜延遲 {age:.0f}m（台灣）\n原訊號參考 {fmt(c["ref"])}｜停損 {fmt(c["stop"])}｜壓力參考 {fmt(c["target"])}｜原始淨RR {rr}\n行情截止 {localtime(cut)}（延遲SIP）\n{context(mt[sym],ts(c["at"]))}'
-    lo=c['ref']-.5*c['atr'];hi=c['ref']+.5*c['atr']
-    msg+=f'\n原始價格容許帶 {fmt(lo)}～{fmt(hi)}（非有效買點；仍須重驗淨RR及開盤條件）'
     if key in s['seen']:return
+    age=(observed-ts(c['at'])).total_seconds()/60;strategy=STRATEGY_ZH.get(c['strategy'],c['strategy'])
     active=sym in r.ACTIVE and c['strategy'] in ('S1','S2') and c['side']=='LONG'
-    if active and due-ts(c['at'])<=MAX_AGE and due<r.CAL.session_close(pd.Timestamp(c['session'])) and str(due.tz_convert('America/New_York').date())==c['session']:
+    timely=active and due-ts(c['at'])<=MAX_AGE and due<r.CAL.session_close(pd.Timestamp(c['session'])) and str(due.tz_convert('America/New_York').date())==c['session']
+    if timely:
         for name,p in s['portfolios'].items():p['pending'][key]={**c,'due':stamp(due),'observed':stamp(observed)}
-        msg+='\n安排未來K線模擬成交；屆時重驗RR及VWAP，可能不成交。'
-    else:msg+='\n僅觀察（未驗證策略／新股／逾時），不追價。'
-    emit(s,key,msg,observed)
+    quality=preview_quality(c,observed,cut,bars,mt,flags,gaps) if timely and bars is not None else None
+    if quality:
+        price,rr,mtok,floor,risk=quality
+        p=s['portfolios']['VWAP_BASE'];available=max(0,p['balance']-sum(a['entry']*a['qty'] for a in p['positions'].values()));remaining=max(0,p['balance']*.01-sum(a['risk']*a['qty'] for a in p['positions'].values()))
+        budget=min(remaining,p['balance']*(.0015 if sym in r.B else .0025))
+        if len(p['positions'])>=2 or any(r.same_group(sym,k) for k in p['positions']) or p['daily'].get(c['session'],0)>=2 or (sym in p['last_exit'] and due<ts(p['last_exit'][sym])+pd.Timedelta(hours=1)) or min(budget/risk,available/(price*(1+BPS/10000)))<1:quality=None
+    if quality:
+        lo=c['ref']-.5*c['atr'];hi=c['ref']+.5*c['atr']
+        # RR-valid upper limit, not merely the original ATR tolerance. Algebra
+        # uses the same fee-inclusive long formula as risk_quality.
+        k=2.5 if sym in r.B else 2.;fee=BPS/10000;max_rr=((1-fee)*c['target']+k*(1-fee)*c['stop'])/((1+fee)*(1+k))
+        lo=max(lo,c['stop'],floor);hi=min(hi,max_rr)
+        msg=f'🇺🇸 🟢 [{strategy}｜進場候選] {sym}\n💰 參考現價 {fmt(price)}｜淨RR {fmt(rr)}R\n🎯 價格參考帶 {fmt(lo)}～{fmt(hi)}｜壓力 {fmt(c["target"])}\n🛡️ 初始停損 {fmt(c["stop"])}｜1H SAR動態出場\n━━━━━━━━━━━━━\n'+context(mt[sym],cut)+f'\n🎫 [候選，待重驗] 一般波段快照通過；MTF {"通過" if mtok else "未通過"}。尚須實際開盤價格、倉位與風控重驗。\n⏰ 訊號 {localtime(c["at"])}｜觀測 {localtime(observed)}｜延遲 {age:.0f}m；行情 {localtime(cut)} TWN\nBeta紙上研究／TV未核對，非成交。'
+        emit(s,key,msg,observed,priority='urgent',group=f'candidate:{sym}')
+    else:
+        # Research, stale or failed precheck: record for summary, never ping.
+        s['seen'][key]=stamp(observed)
+        watch=s.setdefault('notice_watch',{});watch[sym]={'at':stamp(observed),'strategy':strategy,'reason':'等待價格／風控重驗' if timely else '觀察或逾時，不追價'}
 
 def audit_anchors(s,bars,t):
     for name,p in s['portfolios'].items():
         for sym,pos in p['positions'].items():
             a=ts(pos['anchor_at']);b=bars.get(sym)
             if b is not None and ((a>=b.index[0] and a not in b.index) or (a in b.index and abs(float(b.loc[a,'Close'])/pos['anchor_close']-1)>.005)):
-                pos['frozen']='REVISED_OR_SPLIT';emit(s,f'revised:{name}:{pos["id"]}',f'⚠️ {sym} 歷史價格變更（可能拆股／資料修正），模擬持倉凍結',t)
+                pos['frozen']='REVISED_OR_SPLIT';emit(s,f'revised:{name}:{pos["id"]}',f'🔴 [風險] {sym} 歷史價格變更（可能拆股／資料修正），{PROFILE_ZH.get(name,name)}模擬持倉凍結',t,group=f'revised:{sym}')
 
 def review(s,w,sym,bars,frames,mt,flags,gaps,opening,t):
     d,_=frames[sym];typ,atr,dv=classify(d); dates=list(frames['SPY'][0].index)[55:];split=int(len(dates)*.7)
@@ -436,7 +492,7 @@ def market(s,w,t,requested,force_history=False):
         if x is not None and x.name==grid[-1]+STEP and (x.TOP_VOLUME or x.BOTTOM_VOLUME):vol.append(f'{sym} {"高檔拒絕" if x.TOP_VOLUME else "低檔承接"} RVOL {fmt(x.RVOL15)}')
     if 8*60+55<=et.hour*60+et.minute<=9*60+29 and r.CAL.is_session(pd.Timestamp(ds)) and cut>=r.CAL.session_open(pd.Timestamp(ds))-pd.Timedelta(minutes=45):
         cut_label=min(cut,r.CAL.session_open(pd.Timestamp(ds))-pd.Timedelta(minutes=30)).tz_convert('America/New_York').strftime('%H:%M')
-        emit(s,f'pre:{ds}:{cut_label}', f'🌅 盤前 {cut_label} ET快照（延遲SIP，非即時）\n'+('\n'.join(z[1] for z in sorted(pre,reverse=True)[:10]) if pre else '無符合量能及2%異動門檻的標的／資料不足'),observed)
+        emit(s,f'pre:{ds}', f'🌅 CC Scanner · 盤前 {cut_label} ET\n⏰ 延遲SIP｜觀察，不追價\n━━━━━━━━━━━━━\n'+('\n'.join(z[1] for z in sorted(pre,reverse=True)[:5]) if pre else '無符合量能及2%異動門檻的標的／資料不足'),observed)
     if r.CAL.is_session(pd.Timestamp(ds)):
         op=r.CAL.session_open(pd.Timestamp(ds));closed_today=grid[grid>=op]
         if len(closed_today) and op+STEP<=cut<=op+pd.Timedelta(hours=2):
@@ -448,13 +504,9 @@ def market(s,w,t,requested,force_history=False):
                 gap=float(x.Open/prev.Close-1);chg=float(x.Close/prev.Close-1);rv=float(m.RVOL15)
                 if abs(gap)>=.02 or (abs(chg)>=.02 and np.isfinite(rv) and rv>=2):
                     movers.append((abs(chg),f'{sym} 跳空{gap:+.1%} 首15m {chg:+.1%} RVOL {fmt(rv)}；'+('回吐/反向' if gap*(chg-gap)<0 else '延續/待確認')))
-            emit(s,f'open:{ds}','🔔 開盤首15m觀察（延遲SIP）\n'+('\n'.join(z[1] for z in sorted(movers,reverse=True)[:12]) if movers else '無符合異動門檻／資料不足'),observed)
-        if et.hour==12 and et.minute>=30 and cut>=op+pd.Timedelta(hours=2):
-            rows=[]
-            for sym in r.INDEX:
-                if sym in mt:rows.append(sym+' '+context(mt[sym],cut))
-            emit(s,f'midday:{ds}','📡 盤中趨勢（延遲SIP）\n'+'\n'.join(rows),observed)
-    if vol:emit(s,f'volume:{stamp(grid[-1]+STEP)}','🔎 15m異常量價（觀察）\n'+'\n'.join(vol[:15]),observed)
+            emit(s,f'open:{ds}','🔔 CC Scanner · 開盤第一波\n⏰ 首15m｜延遲SIP，非買訊\n━━━━━━━━━━━━━\n'+('\n'.join(z[1] for z in sorted(movers,reverse=True)[:5]) if movers else '無符合異動門檻／資料不足'),observed)
+    # Abnormal volume remains a saved observation, not an automatic sell signal.
+    s['volume_watch']={'at':stamp(grid[-1]+STEP),'rows':vol[:15]}
     # New symbol historical study only on explicit request / pending review.
     to_review=[x for x in w['extras'] if x in requested or (x not in s['reviews'] and x in frames)]
     reviewed=[]
@@ -480,7 +532,7 @@ def market(s,w,t,requested,force_history=False):
             if pos.get('frozen') or pos.get('exit_due') or sym not in frames:continue
             h=frames[sym][1];since=ts(pos['entry_at']);flips=h[(h.index>since)&h.SAR_FLIP_DOWN]
             if len(flips):
-                pos['exit_due']=stamp(future_slot(observed));emit(s,f'sar:{name}:{pos["id"]}',f'⚠️ 模擬持倉 {name} {sym} 1H SAR翻空｜原始 {stamp(flips.index[0])}｜觀測 {stamp(observed)}；安排下根可用K線出場',observed)
+                pos['exit_due']=stamp(future_slot(observed));emit(s,f'sar:{name}:{pos["id"]}',f'🔴 [SAR翻空｜模擬出場預警] {sym}\n🛡️ {PROFILE_ZH.get(name,name)}｜安排下根可用K線出場\n⏰ 原始 {localtime(flips.index[0])}｜觀測 {localtime(observed)} TWN',observed,group=f'sar:{sym}:{stamp(flips.index[0])}')
     # Review only the newest hourly candidates; sufficient trailing context for dedup/levels.
     shortframes={k:(v[0],v[1].tail(75)) for k,v in frames.items()}
     fresh=r.candidate_rows(shortframes,list(shortframes))
@@ -490,18 +542,21 @@ def market(s,w,t,requested,force_history=False):
         if not index_ok or c['sym'] in errors:continue
         # v0.5 BASE and MTF shared the same weekly warmup universe.
         if not r.mtf_ready(c['at'],mt[c['sym']]):
-            emit(s,f'warm:{c["sym"]}:{c["strategy"]}:{stamp(c["at"])}',f'🔎 {c["sym"]} {c["strategy"]}｜多週期暖機不足，僅觀察',observed);continue
-        enqueue(s,c,mt,observed,cut)
+            s.setdefault('notice_watch',{})[c['sym']]={'at':stamp(observed),'strategy':c['strategy'],'reason':'多週期暖機不足'};continue
+        enqueue(s,c,mt,observed,cut,bars,flags,gaps)
     diagnostic_reports(s,w,syms,frames,mt,bars,cut,errors,missing,grid[-1],observed,list(dict.fromkeys(reviewed+requested)))
+    if r.CAL.is_session(pd.Timestamp(ds)) and 12*60+30<=et.hour*60+et.minute<=15*60 and cut>=r.CAL.session_open(pd.Timestamp(ds))+pd.Timedelta(hours=2):
+        lines=overview_lines(s['diagnostics'],grid[-1]);lines+=['📊 異常量價（觀察）']+ (vol[:5] or ['無／未取得'])
+        grouped_notice(s,f'midday:{ds}','📡 CC Scanner · 盤中摘要',lines,observed)
     # Report all failure reasons; a recovery or version change gets a fresh notice.
     previous=s.get('last_run') or {};eligible=sum(k not in errors for k in frames)
     fingerprint=hashlib.sha256(json.dumps(errors,sort_keys=True).encode()).hexdigest()[:10]
-    if et.hour>=16 or errors or not previous or previous.get('errors') or previous.get('version')!=VERSION:
+    if errors!=previous.get('errors',{}) or index_ok!=previous.get('index_ready',True) or not previous:
         groups={}
         for sym,reason in errors.items():groups.setdefault(reason,[]).append(sym)
         details='\n'.join(f'{reason} ({len(names)}): '+', '.join(names) for reason,names in groups.items())
         if not details:details='無行情下載／最新K線錯誤'
-        emit(s,f'coverage:{VERSION}:{ds}:{"close" if et.hour>=16 else "partial"}:{fingerprint}',f'📡 v{VERSION}｜資料 {eligible}/{len(syms)}｜API {r.API_CALLS["alpaca"]}\nTV未核對｜市場指標 {"可用" if index_ok else "不足：暫停新增模擬交易"}\nRTH最後15m收盤 {localtime(grid[-1]+STEP)} 台灣\n'+details+'\n未接：'+', '.join(k for k in EXCLUDED if k!='BTC')+'；BTC獨立監控',observed)
+        emit(s,f'coverage:{VERSION}:{ds}:{"close" if et.hour>=16 else "partial"}:{fingerprint}',f'📡 v{VERSION}｜資料 {eligible}/{len(syms)}｜API {r.API_CALLS["alpaca"]}\nTV未核對｜市場指標 {"可用" if index_ok else "不足：暫停新增模擬交易"}\nRTH最後15m收盤 {localtime(grid[-1]+STEP)} 台灣\n'+details+'\n未接：'+', '.join(k for k in EXCLUDED if k!='BTC')+'；BTC獨立監控',observed,priority='urgent' if errors or not index_ok else 'routine')
     s['last_run']={'version':VERSION,'at':stamp(observed),'cutoff':stamp(cut),'rth_latest':stamp(grid[-1]),'eligible':eligible,'errors':errors,'index_ready':index_ok,'requests':dict(r.API_CALLS)}
 
 def crypto(s,t):
@@ -519,11 +574,11 @@ def crypto(s,t):
             except Exception:contexts.setdefault(pair,{})[label]='UNKNOWN'
     for pair,(price,at) in lasts.items():
         old=s['crypto'].get(pair,{});levels=[.038,.05] if pair=='ETHXBT' else [];cross=[v for v in levels if 'price' in old and (old['price']<v<=price or old['price']>=v>price)]
-        ctx=contexts[pair];changed=old.get('ctx',{}).get('4H')!=ctx.get('4H')
-        if cross or changed or t.hour==0:
+        ctx=contexts[pair];oldctx=old.get('ctx',{});changed=any('/' in ctx.get(k,'') and '/' in oldctx.get(k,'') and ctx[k].split('/')[0]!=oldctx[k].split('/')[0] for k in ('W','D','4H'))
+        if cross or changed or not old:
             pair_label='ETH/BTC' if pair=='ETHXBT' else 'BTC/USD'
             local_at = ts(at).tz_convert("Asia/Taipei").strftime("%Y-%m-%d %H:%M")
-            emit(s,f'crypto:{pair}:{at}',f'₿ {pair_label} 現貨監控（Kraken，非永續）｜{price:.6g}\n1H收盤時間 {local_at} 台灣\n'+ '\n'.join(f'{k}：'+(v.split('/')[0]+'｜'+MOM_ZH.get(v.split('/')[-1],'未知') if '/' in v else '未知') for k,v in ctx.items())+ ('\n跨越關卡 '+str(cross) if cross else '')+'\nBREAK／半木夏未驗證，不發交易推薦。',t)
+            emit(s,f'crypto:{pair}:{at}',f'₿ {pair_label} 現貨監控（Kraken，非永續）｜{price:.6g}\n1H收盤時間 {local_at} 台灣\n'+ '\n'.join(f'{k}：'+(v.split('/')[0]+'｜'+MOM_ZH.get(v.split('/')[-1],'未知') if '/' in v else '未知') for k,v in ctx.items())+ ('\n跨越關卡 '+str(cross) if cross else '')+'\n🎫 [觀察] BREAK／半木夏未驗證，不發交易推薦。',t,priority='urgent' if cross or changed else 'routine')
         s['crypto'][pair]={'price':price,'at':at,'ctx':ctx}
     if not lasts:emit(s,f'crypto-error:{t.date()}','⚠️ 加密現貨資料不可用；未產生訊號。',t)
 
@@ -548,22 +603,111 @@ def deliver(s):
     token=os.getenv('TG_TOKEN');chat=os.getenv('TG_CHAT_ID')
     if not token or not chat:raise ValueError('missing Telegram secrets')
     failed=0
-    for key,item in list(s['outbox'].items())[:80]:
-        # At-least-once delivery; a crash between send and state commit may duplicate.
+    # Risk and valid candidates first. Acknowledgements remain durable per part.
+    queue=sorted(s['outbox'].items(),key=lambda x:bool(x[1].get('silent',False)))[:80]
+    for key,item in queue:
         try:
-            text=item['text']+'\nID '+hashlib.sha256(key.encode()).hexdigest()[:10]
-            res=requests.post(f'https://api.telegram.org/bot{token}/sendMessage',json={'chat_id':chat,'text':text[:3800],'disable_notification':bool(item.get('silent',False))},timeout=(8,20))
-            if not res.ok or not res.json().get('ok'):failed+=1;continue
-            s['delivered'][key]=stamp(now());del s['outbox'][key];write(STATE,s);time.sleep(.2)
+            parts=split_message(item['text']);start=item.get('part',0)
+            for i in range(start,len(parts)):
+                tail='\nID '+hashlib.sha256(key.encode()).hexdigest()[:10]+(f' {i+1}/{len(parts)}' if len(parts)>1 else '')
+                plain=parts[i]+tail;payload={'chat_id':chat,'text':rich_text(plain),'parse_mode':'HTML','disable_notification':bool(item.get('silent',False))}
+                url=f'https://api.telegram.org/bot{token}/sendMessage';res=requests.post(url,json=payload,timeout=(8,20));j=res.json()
+                if not res.ok and getattr(res,'status_code',None)==400 and 'parse' in str(j.get('description','')).lower():
+                    payload.pop('parse_mode');payload['text']=plain;res=requests.post(url,json=payload,timeout=(8,20));j=res.json()
+                if not res.ok or not j.get('ok'):raise ValueError('delivery unsuccessful')
+                item['part']=i+1;write(STATE,s);time.sleep(.2)
+            for alias in [key]+item.get('aliases',[]):s['delivered'][alias]=stamp(now())
+            del s['outbox'][key];write(STATE,s)
         except Exception:failed+=1
     print('Telegram remaining',len(s['outbox']),'failed',failed)
     return failed
 
+def replay_session(s,w,date,submitted):
+    """Replay notifications for an isolated session, not an OOS performance test.
+    Use current roster (not historical constituents), empty paper positions,
+    historical 15m SIP, 16m vendor buffer + fixed 10m run time. No live ledger.
+    """
+    sess=pd.Timestamp(date)
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',date) or not r.CAL.is_session(sess):raise ValueError('replay date must be an exchange session YYYY-MM-DD')
+    op=r.CAL.session_open(sess);cl=r.CAL.session_close(sess)
+    if submitted<cl+pd.Timedelta(minutes=16):raise ValueError('replay requires a completed historical session')
+    start=cl-pd.Timedelta(days=320);ss=r.sessions(start,cl);syms=[x for x in r.POOL if x not in EXCLUDED]+[x for x,z in w['extras'].items() if z.get('identity') and x not in r.POOL]
+    raw,errors=fetch_batch(syms,start,cl);bars={};frames={};mt={};missing={}
+    for sym,b in raw.items():
+        try:
+            reg,miss=regular_live(b,ss,cl);f,m=live_features(reg,cl)
+            if len(f[0])<55 or cl-STEP not in reg.index:raise ValueError('insufficient or incomplete history')
+            bars[sym]=reg;frames[sym]=f;mt[sym]=m;missing[sym]=miss
+        except Exception as e:errors[sym]=str(e)[:100] if isinstance(e,ValueError) else type(e).__name__
+    ready=all(k in frames for k in r.INDEX)
+    day_grid=r.session_grid(sess);prior_grid=expected_grid(ss,op);sim=initial();sim['cursor']=stamp(prior_grid[-1]) if len(prior_grid) else None
+    # Only today's candidates and flags; indicators computed causally and sliced
+    # by completed bar time. No use of current day's close in a premarket view.
+    short={k:b[b.session==date] for k,b in bars.items()}
+    flags,gaps,opening=r.guard_flags(short,frames) if ready else ({},{},{})
+    # Same session-anchored 15m data and frozen candidate functions as live.
+    shortframes={k:(f[0],f[1].tail(100)) for k,f in frames.items()}
+    cs=[c for c in r.candidate_rows(shortframes,list(shortframes)) if c['session']==date and c['sym'] not in errors and r.mtf_ready(c['at'],mt[c['sym']]) and not any(x in {str(y.date()) for y in ss[-5:]} for x in missing.get(c['sym'],[]))] if ready else []
+    # Planned workflow starts, relative to regular open (DST-safe). Fixed runtime
+    # assumption is explicit, not an assertion of actual historical arrival.
+    starts=[op-pd.Timedelta(minutes=25),op+pd.Timedelta(minutes=20),op+pd.Timedelta(minutes=35)]
+    starts += [op+pd.Timedelta(minutes=n) for n in range(80,390,60)]
+    starts += [cl+pd.Timedelta(minutes=20)];starts=sorted(set(x for x in starts if x<=cl+pd.Timedelta(minutes=20)))
+    for start_t in starts:
+        cut=min(cl,(start_t-pd.Timedelta(minutes=16)).floor('15min'));observed=start_t+pd.Timedelta(minutes=10)
+        for x in day_grid[(day_grid+STEP<=cut)&(day_grid>ts(sim['cursor']))]:
+            for name,p in sim['portfolios'].items():process_bar(sim,name,p,x,bars,frames,mt,flags,gaps,opening,observed)
+            sim['cursor']=stamp(x)
+        for name,p in sim['portfolios'].items():
+            for sym,pos in p['positions'].items():
+                if pos.get('frozen') or pos.get('exit_due'):continue
+                h=frames[sym][1];flips=h[(h.index>ts(pos['entry_at']))&(h.index<=cut)&h.SAR_FLIP_DOWN]
+                if len(flips):
+                    pos['exit_due']=stamp(future_slot(observed));emit(sim,f'sar:{name}:{pos["id"]}',f'🔴 [SAR翻空｜模擬出場預警] {sym}\n🛡️ {PROFILE_ZH[name]}｜安排下根可用K線出場\n⏰ 原始 {localtime(flips.index[0])}｜觀測 {localtime(observed)} TWN',observed,group=f'sar:{sym}:{stamp(flips.index[0])}')
+        if cut<op and 'pre:'+date not in sim['seen']:
+            rows=[];valid=0
+            for sym,b in raw.items():
+                if sym not in frames:continue
+                pp=pre_snapshot(b,frames[sym][0],ss[-25:],date,cut)
+                if pp and pp['adequate']:
+                    valid+=1
+                    if abs(pp['gap'])>=.02:rows.append((abs(pp['gap']),f'• {sym} 跳空 {pp["gap"]:+.1%}｜量比 {fmt(pp["rvol"])}x｜${pp["dollar_volume"]/1e6:.1f}M'))
+            emit(sim,'pre:'+date,'🌅 CC Scanner · 盤前觀察\n⏰ '+localtime(cut)+' TWN｜資料門檻 '+str(valid)+'/'+str(len(syms))+'\n━━━━━━━━━━━━━\n'+('\n'.join(x[1] for x in sorted(rows,reverse=True)[:5]) if rows else '無達量價門檻／資料不足')+'\n🎫 [等待] 非買訊，不追價。',observed)
+        if op+STEP<=cut and 'open:'+date not in sim['seen']:
+            rows=[]
+            for sym,b in short.items():
+                if op not in b.index:continue
+                p=r.last_daily(frames[sym][0],date);m=r.asof_row(mt[sym]['15m'],op+STEP)
+                if p is None or m is None or m.name!=op+STEP:continue
+                x=b.loc[op];gap=float(x.Open/p.Close-1);chg=float(x.Close/p.Close-1);rv=finite(m.RVOL15)
+                if abs(gap)>=.02 or (abs(chg)>=.02 and rv is not None and rv>=2):rows.append((abs(chg),f'• {sym} 跳空 {gap:+.1%}｜首15m {chg:+.1%}｜量比 {fmt(rv)}x｜'+('回吐／反向' if gap*(chg-gap)<0 else '延續／待確認')))
+            emit(sim,'open:'+date,'🔔 CC Scanner · 開盤第一波\n⏰ '+localtime(op+STEP)+' TWN｜延遲行情\n━━━━━━━━━━━━━\n'+('\n'.join(x[1] for x in sorted(rows,reverse=True)[:5]) if rows else '無符合異動門檻／資料不足')+'\n🎫 [觀察] 不等於有效買進。',observed)
+        for c in cs:
+            if cut-pd.Timedelta(hours=2)<=c['at']<=cut:enqueue(sim,c,mt,observed,cut,bars,flags,gaps)
+        if cut>=op+pd.Timedelta(hours=3) and 'midday:'+date not in sim['seen']:
+            diag={}
+            for sym,b in bars.items():
+                # No incomplete daily candle or later prices in diagnosis.
+                d,h=frames[sym];d=d.loc[[r.CAL.session_close(pd.Timestamp(k))<=cut for k in d.index]];h=h[h.index<=cut];bb=b[b.index+STEP<=cut]
+                if not d.empty and not bb.empty:diag[sym]=diagnostic(sym,(d,h),mt[sym],bb,cut,errors,missing[sym],cut-STEP,sym in r.ACTIVE)
+            emit(sim,'midday:'+date,'📡 CC Scanner · 盤中摘要\n'+'\n'.join(overview_lines(diag,cut-STEP)),observed)
+    # Replay result is a read-only message preview. Do not copy any paper trade,
+    # cursor, diagnostic or watchlist state back to the production ledger.
+    runkey=f'replay:{date}:{stamp(submitted)}';lines=[f'📋 CC Scanner · {date} 歷史通知重播','🎫 [重播] 現有股池、空模擬倉起始；假設16m資料緩衝＋10m執行，不代表實際當天曾收到通知。',f'🛡️ 行情 {len(frames)}/{len(syms)}｜API {r.API_CALLS["alpaca"]}｜訊號候選 {len(cs)}']
+    if errors:lines.append('缺漏：'+', '.join(f'{k}:{v}' for k,v in errors.items()))
+    for name,p in sim['portfolios'].items():lines.append(f'{PROFILE_ZH[name]}：已結算 {len(p["trades"])}｜收盤未結算 {len(p["positions"])}｜未執行 {len(p["pending"])}')
+    emit(s,runkey+':head','\n'.join(lines),submitted,priority='routine')
+    for i,(_,item) in enumerate(sim['outbox'].items()):emit(s,runkey+f':{i}','🧪 歷史重播｜非現在訊號\n'+item['text'],submitted,priority='routine')
+    print('replay messages',len(sim['outbox']),'eligible',len(frames),'requests',r.API_CALLS)
+
+
 def main():
-    a=argparse.ArgumentParser();a.add_argument('--mode',choices=['scan','weekly','deliver','review','history','diagnose'],default='scan');a.add_argument('--new-symbols',default='');a.add_argument('--scheduled',action='store_true');args=a.parse_args()
+    a=argparse.ArgumentParser();a.add_argument('--mode',choices=['scan','weekly','deliver','review','history','diagnose','replay'],default='scan');a.add_argument('--replay-date',default='2026-12-31');a.add_argument('--new-symbols',default='');a.add_argument('--scheduled',action='store_true');args=a.parse_args()
     s=check_state(load(STATE));w=load(WATCH);t=now()
     if w.get('schema')!=1 or w.get('fixed')!=r.POOL or len(w.get('extras',{}))>60:raise ValueError('watchlist schema mismatch')
     if args.mode=='deliver':raise SystemExit(1 if deliver(s) else 0)
+    if args.mode=='replay':
+        replay_session(s,w,args.replay_date,t);s['last_attempt']={'at':stamp(t),'status':'REPLAY_ONLY'};write(STATE,s);return
     if args.mode=='diagnose':
         query_diagnostics(s,args.new_symbols,t);s['last_attempt']={'at':stamp(t),'status':'DIAGNOSE_ONLY'};write(STATE,s);return
     requested=add_watch(w,args.new_symbols,t)

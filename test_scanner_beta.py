@@ -52,7 +52,7 @@ class BetaTests(unittest.TestCase):
     def test_enqueue_stale(self):
         with patch.object(m,'context',return_value='ctx'):
             m.enqueue(self.s,self.c,{'NVDA':{}},self.t+pd.Timedelta(minutes=45),self.t)
-        self.assertFalse(self.p['pending']);self.assertTrue(self.s['outbox'])
+        self.assertFalse(self.p['pending']);self.assertFalse(self.s['outbox']);self.assertIn('NVDA',self.s['notice_watch'])
     def test_enqueue_new_observe_only(self):
         with patch.object(m,'context',return_value='ctx'):
             m.enqueue(self.s,{**self.c,'sym':'NET'}, {'NET':{}},self.t,self.t)
@@ -141,5 +141,50 @@ class Beta3Tests(unittest.TestCase):
         self.s['diagnostics']={'MU':{}};self.s['last_run']={'version':m.VERSION,'rth_latest':m.stamp(self.latest-m.STEP),'index_ready':True,'errors':{}};self.assertTrue(m.should_scan(self.s,self.w,self.t,'scan',True,[]))
     def test_first_version_manual_scan(self):
         self.s['last_run']={'version':'10.0-beta.2','eligible':45};self.assertTrue(m.should_scan(self.s,self.w,self.t,'scan',False,[]));self.assertFalse(m.should_scan(self.s,self.w,self.t,'scan',True,[]))
+
+class Beta31Tests(unittest.TestCase):
+    def setUp(self):
+        self.s=m.initial();self.t=pd.Timestamp('2027-01-02T12:00:00Z')
+    def test_beta3_ledger_migration(self):
+        self.s['version']='10.0-beta.3';self.s['diagnostics']={'MU':{'price':680.21}};old=json.loads(json.dumps(self.s));m.check_state(self.s);old['version']=m.VERSION;self.assertEqual(self.s,old)
+    def test_html_safe_and_readable(self):
+        txt=m.rich_text('🇺🇸 🟢 [候選] A&B<TEST>\n💰 現價 123.45\n🎫 [等待] 不追價');self.assertIn('<b>',txt);self.assertIn('A&amp;B&lt;TEST&gt;',txt);self.assertIn('<code>123.45</code>',txt)
+    def test_no_truncation(self):
+        text='🔴abc\n'*900;chunks=m.split_message(text);self.assertEqual(''.join(chunks),text);self.assertTrue(all(len(x.encode('utf-16-le'))//2<=3000 for x in chunks))
+    def test_group_and_prioritize(self):
+        m.emit(self.s,'fill:a','one',self.t,group='same');m.emit(self.s,'fill:b','two',self.t,group='same');self.assertEqual(len(self.s['outbox']),1);z=next(iter(self.s['outbox'].values()));self.assertEqual(z['aliases'],['fill:a','fill:b']);self.assertFalse(z['silent']);self.assertIn('two',z['text'])
+    def test_routine_silent(self):
+        m.emit(self.s,'summary','等待',self.t);self.assertTrue(self.s['outbox']['summary']['silent'])
+    def test_group_ack(self):
+        m.emit(self.s,'fill:a','one',self.t,group='same');m.emit(self.s,'fill:b','two',self.t,group='same');response=Mock(ok=True);response.json.return_value={'ok':True}
+        with patch.dict(os.environ,{'TG_TOKEN':'test','TG_CHAT_ID':'test'}),patch.object(m.requests,'post',return_value=response) as post,patch.object(m,'write'),patch.object(m.time,'sleep'):
+            self.assertEqual(m.deliver(self.s),0);self.assertEqual(post.call_count,1);self.assertEqual(post.call_args.kwargs['json']['parse_mode'],'HTML')
+        self.assertIn('fill:a',self.s['delivered']);self.assertIn('fill:b',self.s['delivered'])
+    def test_partial_delivery_retained(self):
+        m.emit(self.s,'large','🟡'*1900,self.t);good=Mock(ok=True);good.json.return_value={'ok':True};bad=Mock(ok=False,status_code=500);bad.json.return_value={'ok':False}
+        with patch.dict(os.environ,{'TG_TOKEN':'test','TG_CHAT_ID':'test'}),patch.object(m.requests,'post',side_effect=[good,bad]),patch.object(m,'write'),patch.object(m.time,'sleep'):
+            self.assertEqual(m.deliver(self.s),1)
+        self.assertEqual(self.s['outbox']['large']['part'],1);self.assertNotIn('large',self.s['delivered'])
+    def test_green_candidate_only_after_snapshot_and_capacity(self):
+        sess=pd.Timestamp('2026-12-31');g=m.r.session_grid(sess);cut=g[5]+m.STEP;obs=cut+pd.Timedelta(minutes=16)
+        b=pd.DataFrame({'Open':99.,'High':100.,'Low':98.,'Close':100.,'Volume':100000.,'session':'2026-12-31'},index=g[:6])
+        c={'sym':'NVDA','side':'LONG','strategy':'S1','at':cut,'session':'2026-12-31','ref':100.,'atr':2.,'stop':98.,'target':107.}
+        with patch.object(m.r,'mtf_entry_check',return_value=(True,'ok')),patch.object(m,'context',return_value='燈號'):
+            m.enqueue(self.s,c,{'NVDA':{}},obs,cut,{'NVDA':b},{},{})
+        z=next(iter(self.s['outbox'].values()));self.assertIn('進場候選',z['text']);self.assertIn('待重驗',z['text']);self.assertFalse(z['silent']);self.assertEqual(len(self.s['portfolios']['VWAP_BASE']['pending']),1)
+    def test_snapshot_rr_fail_quiet(self):
+        sess=pd.Timestamp('2026-12-31');g=m.r.session_grid(sess);cut=g[5]+m.STEP;obs=cut+pd.Timedelta(minutes=16)
+        b=pd.DataFrame({'Open':99.,'High':100.,'Low':98.,'Close':100.,'Volume':100000.,'session':'2026-12-31'},index=g[:6])
+        c={'sym':'NVDA','side':'LONG','strategy':'S1','at':cut,'session':'2026-12-31','ref':100.,'atr':2.,'stop':98.,'target':101.}
+        m.enqueue(self.s,c,{'NVDA':{}},obs,cut,{'NVDA':b},{},{});self.assertFalse(self.s['outbox']);self.assertIn('NVDA',self.s['notice_watch']);self.assertEqual(len(self.s['portfolios']['VWAP_BASE']['pending']),1)
+    def test_replay_isolated(self):
+        # Exact production replay with synthetic data, one historical download.
+        cl=m.r.CAL.session_close(pd.Timestamp('2026-12-31'));ss=m.r.sessions(cl-pd.Timedelta(days=320),cl);grids=[m.r.session_grid(x) for x in ss];ix=grids[0].append(grids[1:]);v=100+np.arange(len(ix))*.001
+        b=pd.DataFrame({'Open':v,'High':v+.2,'Low':v-.2,'Close':v,'Volume':100000.},index=ix)
+        self.s['cursor']='2027-01-01T00:00:00+00:00';old=json.loads(json.dumps(self.s));w={'extras':{}}
+        with patch.object(m,'fetch_batch',return_value=({k:b for k in ('SPY','QQQ','SOXX')},{})) as fetch:
+            m.replay_session(self.s,w,'2026-12-31',self.t);self.assertEqual(fetch.call_count,1)
+        for key in ('portfolios','cursor','reviews','crypto','last_run'):self.assertEqual(self.s[key],old[key])
+        self.assertTrue(all(z['silent'] for z in self.s['outbox'].values()));self.assertTrue(any('開盤第一波' in z['text'] for z in self.s['outbox'].values()));self.assertTrue(any('盤前觀察' in z['text'] for z in self.s['outbox'].values()));self.assertTrue(any('盤中摘要' in z['text'] for z in self.s['outbox'].values()))
 
 if __name__=='__main__':unittest.main()
