@@ -11,7 +11,7 @@ import numpy as np
 import requests
 import cc_weekend_research as r
 
-VERSION='10.0-beta.1'; ROOT=Path(__file__).resolve().parent
+VERSION='10.0-beta.2'; ROOT=Path(__file__).resolve().parent
 STATE=ROOT/'cc_beta_state.json'; WATCH=ROOT/'cc_watchlist.json'
 PROFILES={'VWAP_BASE':('VWAP_ONLY',False),'VWAP_MTF':('VWAP_ONLY',True),'GUARDED_BASE':('FULL',False)}
 EXCLUDED={'00662':'台股資料源未接','BTC':'獨立加密監控','ANT':'身分待核','SPCX':'身分待核','AGLT':'身分待核','WOLF':'重整待核'}
@@ -27,7 +27,9 @@ def write(path,data):
     tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(data,ensure_ascii=False,indent=2,allow_nan=False)+'\n');tmp.replace(path)
 def initial():return {'schema':1,'version':VERSION,'cursor':None,'seen':{},'outbox':{},'delivered':{},'reviews':{},'portfolios':{k:{'balance':5000.,'positions':{},'pending':{},'trades':[],'last_exit':{},'daily':{},'skips':{}} for k in PROFILES},'crypto':{},'last_run':None}
 def check_state(s):
-    if s.get('schema')!=1 or s.get('version')!=VERSION or set(s.get('portfolios',{}))!=set(PROFILES):raise ValueError('state schema/version mismatch; do not reset ledger')
+    if s.get('schema')!=1 or s.get('version') not in (VERSION,'10.0-beta.1') or set(s.get('portfolios',{}))!=set(PROFILES):raise ValueError('state schema/version mismatch; do not reset ledger')
+    # Compatible schema: preserve every ledger, cursor, outbox and acknowledgement.
+    s['version']=VERSION
     return s
 
 def add_watch(w,value,t):
@@ -48,31 +50,21 @@ def headers():
     return {'APCA-API-KEY-ID':os.environ['ALPACA_KEY'],'APCA-API-SECRET-KEY':os.environ['ALPACA_SECRET']}
 
 def fetch_batch(symbols,start,end):
-    result={};errors={}; h=headers()
-    for j in range(0,len(symbols),8):
-        group=symbols[j:j+8]; p={'symbols':','.join(group),'timeframe':'15Min','start':stamp(start),'end':stamp(end),'feed':'sip','adjustment':'split','limit':10000,'sort':'asc'}; allrows={x:[] for x in group};tokens=set()
+    # Reuse the v0.5 per-symbol endpoint. Each ticker has its own pagination
+    # budget; a failure can never discard the other seven tickers in a batch.
+    headers();result={};errors={}
+    for sym in dict.fromkeys(symbols):
         try:
-            for _ in range(100):
-                for attempt in range(3):
-                    res=r.paced_get('https://data.alpaca.markets/v2/stocks/bars',params=p,headers=h,timeout=(10,45))
-                    if res.status_code not in (429,500,502,503,504):break
-                    time.sleep(2**attempt)
-                if not res.ok:raise ValueError(f'HTTP {res.status_code}')
-                data=res.json()
-                for sym,rows in (data.get('bars') or {}).items():
-                    if sym in allrows:allrows[sym].extend(rows)
-                tok=data.get('next_page_token')
-                if not tok:break
-                if tok in tokens:raise ValueError('pagination cycle')
-                tokens.add(tok);p['page_token']=tok
-            else:raise ValueError('page limit')
-            for sym,rows in allrows.items():
-                try:
-                    d=r.validate_bars(pd.DataFrame(rows).set_index('t').rename(columns={'o':'Open','h':'High','l':'Low','c':'Close','v':'Volume'}));result[sym]=d[d.index+STEP<=end]
-                except Exception:errors[sym]='NO_VALID_BARS'
+            d=r.fetch_alpaca(sym,ts(start),ts(end))
+            d=d[(d.index>=start)&(d.index+STEP<=end)]
+            if d.empty:raise ValueError('NO_CLOSED_BARS')
+            result[sym]=d
         except Exception as e:
-            for sym in group:errors[sym]=str(e)[:100] if isinstance(e,ValueError) else type(e).__name__
+            errors[sym]=str(e)[:100] if isinstance(e,ValueError) else type(e).__name__
     return result,errors
+
+def indices_ready(bars,t):
+    return all(k in bars and t in bars[k].index for k in r.INDEX)
 
 def expected_grid(ss,cut):
     grids=[r.session_grid(x) for x in ss]; idx=grids[0].append(grids[1:]) if grids else pd.DatetimeIndex([],tz='UTC')
@@ -180,7 +172,8 @@ def process_bar(s,name,p,t,bars,frames,mt,flags,gaps,opening,observed):
         del p['pending'][key]
         if t>ts(c['due']) or t-ts(c['at'])>MAX_AGE or c['session']!=ds:skip(p,'expired');continue
         sym=c['sym']
-        if 'SPY' not in bars or t not in bars['SPY'].index or sym not in bars or t not in bars[sym].index:skip(p,'missing_entry_bar');continue
+        if not indices_ready(bars,t):skip(p,'missing_market_index_bar');continue
+        if sym not in bars or t not in bars[sym].index:skip(p,'missing_entry_bar');continue
         row=bars[sym].loc[t];q,reason=eligible_entry(c,name,t,row,flags,gaps,opening,mt)
         if q is None:skip(p,reason);continue
         due.append((q[1],key,c,q[0],row))
@@ -281,6 +274,9 @@ def market(s,w,t,requested,force_history=False):
         except Exception as e:errors[sym]=str(e)[:100] if isinstance(e,ValueError) else type(e).__name__
     observed=now();grid=expected_grid(ss,cut)
     if not len(grid):return
+    for sym in bars:
+        if grid[-1] not in bars[sym].index:errors[sym]='MISSING_LATEST_RTH_BAR'
+    index_ok=indices_ready(bars,grid[-1]) and not any(k in errors for k in r.INDEX)
     # Existing portfolio must see all scheduled bars, including gaps, not only SPY-present rows.
     cursor=ts(s['cursor']) if s['cursor'] else grid[-1]; audit_anchors(s,bars,observed)
     if cursor<grid[0]-STEP:
@@ -326,7 +322,7 @@ def market(s,w,t,requested,force_history=False):
     if vol:emit(s,f'volume:{stamp(grid[-1]+STEP)}','🔎 15m異常量價（觀察）\n'+'\n'.join(vol[:15]),observed)
     # New symbol historical study only on explicit request / pending review.
     to_review=[x for x in w['extras'] if x in requested or (x not in s['reviews'] and x in frames)]
-    if to_review and 'SPY' in frames and all(k in frames for k in r.INDEX):
+    if to_review and index_ok:
         f2,g2,o2=r.guard_flags(bars,frames)
         for sym in to_review:
             if sym not in frames:continue
@@ -336,7 +332,7 @@ def market(s,w,t,requested,force_history=False):
     # At the close of the last trading session of each week, calculate a compact
     # historical 30/90-day report using already downloaded data, not a new sweep.
     end=frames['SPY'][0].index[-1] if 'SPY' in frames else None
-    if end is not None:
+    if end is not None and index_ok:
         end_date=pd.Timestamp(end);week_end=end_date+pd.Timedelta(days=4-end_date.weekday());week_sessions=r.sessions(end_date,week_end)
         last_of_week=len(week_sessions)>0 and str(week_sessions[-1].date())==end
         if force_history or (last_of_week and str(et.date())==end and cut>=r.CAL.session_close(end_date)):
@@ -355,15 +351,21 @@ def market(s,w,t,requested,force_history=False):
     for c in fresh:
         if not (cut-pd.Timedelta(hours=2)<=c['at']<=cut):continue
         if c['session'] in missing.get(c['sym'],[]) or any(x in recent_days for x in missing.get(c['sym'],[])):continue
-        if not all(k in frames for k in r.INDEX):continue
+        if not index_ok or c['sym'] in errors:continue
         # v0.5 BASE and MTF shared the same weekly warmup universe.
         if not r.mtf_ready(c['at'],mt[c['sym']]):
             emit(s,f'warm:{c["sym"]}:{c["strategy"]}:{stamp(c["at"])}',f'🔎 {c["sym"]} {c["strategy"]}｜多週期暖機不足，僅觀察',observed);continue
         enqueue(s,c,mt,observed,cut)
-    # Daily status is intentionally separate from individual signals.
-    if et.hour>=16 or errors or not s.get('last_run'):
-        emit(s,f'coverage:{ds}:{"close" if et.hour>=16 else "partial"}',f'📡 v{VERSION}｜資料 {len(frames)}/{len(syms)}｜API {r.API_CALLS["alpaca"]}\n未核對TV；{len(errors)}檔資料不足／錯誤：'+', '.join(list(errors)[:15])+'\n尚未接：'+', '.join(EXCLUDED),observed)
-    s['last_run']={'at':stamp(observed),'cutoff':stamp(cut),'eligible':len(frames),'errors':errors,'requests':dict(r.API_CALLS)}
+    # Report all failure reasons; a recovery or version change gets a fresh notice.
+    previous=s.get('last_run') or {};eligible=sum(k not in errors for k in frames)
+    fingerprint=hashlib.sha256(json.dumps(errors,sort_keys=True).encode()).hexdigest()[:10]
+    if et.hour>=16 or errors or not previous or previous.get('errors') or previous.get('version')!=VERSION:
+        groups={}
+        for sym,reason in errors.items():groups.setdefault(reason,[]).append(sym)
+        details='\n'.join(f'{reason} ({len(names)}): '+', '.join(names) for reason,names in groups.items())
+        if not details:details='無行情下載／最新K線錯誤'
+        emit(s,f'coverage:{VERSION}:{ds}:{"close" if et.hour>=16 else "partial"}:{fingerprint}',f'📡 v{VERSION}｜資料 {eligible}/{len(syms)}｜API {r.API_CALLS["alpaca"]}\nTV未核對｜市場指標 {"可用" if index_ok else "不足：暫停新增模擬交易"}\nRTH最新K線起點 {stamp(grid[-1])}\n'+details+'\n尚未接：'+', '.join(EXCLUDED),observed)
+    s['last_run']={'version':VERSION,'at':stamp(observed),'cutoff':stamp(cut),'eligible':eligible,'errors':errors,'index_ready':index_ok,'requests':dict(r.API_CALLS)}
 
 def crypto(s,t):
     # Independent 24/7 spot trend observation; not a contract quote or trade signal.
@@ -382,7 +384,7 @@ def crypto(s,t):
         old=s['crypto'].get(pair,{});levels=[.038,.05] if pair=='ETHXBT' else [];cross=[v for v in levels if 'price' in old and (old['price']<v<=price or old['price']>=v>price)]
         ctx=contexts[pair];changed=old.get('ctx',{}).get('4H')!=ctx.get('4H')
         if cross or changed or t.hour==0:
-            emit(s,f'crypto:{pair}:{at}',f'₿ {pair} 現貨監控（Kraken，非永續）｜{price:.6g}\n'+ ' '.join(f'{k}:{v}' for k,v in ctx.items())+ ('\n跨越關卡 '+str(cross) if cross else '')+'\nBREAK／半木夏未驗證，不發交易推薦。',t)
+            emit(s,f'crypto:{pair}:{at}',f'₿ {pair} 現貨監控（Kraken，非永續）｜{price:.6g}\n1H收盤時間 {ts(at).tz_convert('Asia/Taipei').strftime('%Y-%m-%d %H:%M')} 台灣\n'+ ' '.join(f'{k}:{v}' for k,v in ctx.items())+ ('\n跨越關卡 '+str(cross) if cross else '')+'\nBREAK／半木夏未驗證，不發交易推薦。',t)
         s['crypto'][pair]={'price':price,'at':at,'ctx':ctx}
     if not lasts:emit(s,f'crypto-error:{t.date()}','⚠️ 加密現貨資料不可用；未產生訊號。',t)
 
