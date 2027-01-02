@@ -7,24 +7,12 @@
     "crypto:ETHXBT:2027-01-02T00:00:00+00:00": "2027-01-02T00:04:01.817308+00:00",
     "crypto:XBTUSD:2027-01-02T00:00:00+00:00": "2027-01-02T00:04:01.817308+00:00"
   },
-  "outbox": {
-    "coverage:2027-01-01:close": {
-      "text": "📡 v10.0-beta.1｜資料 21/45｜API 560\n未核對TV；24檔資料不足／錯誤：NVDA, AVGO, GOOGL, ANET, ASML, TSM, TXN, ETN, ARM, TSLA, PLTR, CRDO, ALAB, TER, ASX\n尚未接：00662, BTC, ANT, SPCX, AGLT, WOLF",
-      "at": "2027-01-02T00:04:01.701904+00:00",
-      "silent": false
-    },
-    "crypto:ETHXBT:2027-01-02T00:00:00+00:00": {
-      "text": "₿ ETHXBT 現貨監控（Kraken，非永續）｜0.032692\nW:多/BEAR_WEAK D:多/BULL_WEAK 4H:多/BULL_STRONG 1H:空/BULL_WEAK 15m:空/BEAR_STRONG\nBREAK／半木夏未驗證，不發交易推薦。",
-      "at": "2027-01-02T00:04:01.817308+00:00",
-      "silent": false
-    },
-    "crypto:XBTUSD:2027-01-02T00:00:00+00:00": {
-      "text": "₿ XBTUSD 現貨監控（Kraken，非永續）｜47321.1\nW:空/BEAR_STRONG D:多/BULL_WEAK 4H:空/BULL_WEAK 1H:空/BEAR_STRONG 15m:空/BEAR_STRONG\nBREAK／半木夏未驗證，不發交易推薦。",
-      "at": "2027-01-02T00:04:01.817308+00:00",
-      "silent": false
-    }
+  "outbox": {},
+  "delivered": {
+    "coverage:2027-01-01:close": "2027-01-02T00:04:10.364061+00:00",
+    "crypto:ETHXBT:2027-01-02T00:00:00+00:00": "2027-01-02T00:04:11.112588+00:00",
+    "crypto:XBTUSD:2027-01-02T00:00:00+00:00": "2027-01-02T00:04:11.831789+00:00"
   },
-  "delivered": {},
   "reviews": {},
   "portfolios": {
     "VWAP_BASE": {
