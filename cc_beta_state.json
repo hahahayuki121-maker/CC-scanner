@@ -20,77 +20,24 @@
     "crypto:ETHXBT:2027-01-02T09:00:00+00:00": "2027-01-02T09:37:47.794173+00:00",
     "crypto:XBTUSD:2027-01-02T09:00:00+00:00": "2027-01-02T09:37:47.794173+00:00"
   },
-  "outbox": {
-    "review:PAYS:2027-01-02": {
-      "text": "📋 新股審查 PAYS｜HIGH_VOL｜220日｜候選 29\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：0筆 R N/A PF N/A 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：2筆 R -0.55 PF 0.00 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
-      "at": "2027-01-02T09:37:26.709066+00:00",
-      "silent": false
-    },
-    "review:NET:2027-01-02": {
-      "text": "📋 新股審查 NET｜HIGH_VOL｜221日｜候選 26\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：0筆 R N/A PF N/A 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：0筆 R N/A PF N/A 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
-      "at": "2027-01-02T09:37:26.709066+00:00",
-      "silent": false
-    },
-    "review:SAIL:2027-01-02": {
-      "text": "📋 新股審查 SAIL｜HIGH_VOL｜221日｜候選 22\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：1筆 R -1.00 PF 0.00 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：0筆 R N/A PF N/A 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
-      "at": "2027-01-02T09:37:26.709066+00:00",
-      "silent": false
-    },
-    "review:FFIV:2027-01-02": {
-      "text": "📋 新股審查 FFIV｜HIGH_VOL｜221日｜候選 31\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：0筆 R N/A PF N/A 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：1筆 R -1.74 PF 0.00 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
-      "at": "2027-01-02T09:37:26.709066+00:00",
-      "silent": false
-    },
-    "review:OKTA:2027-01-02": {
-      "text": "📋 新股審查 OKTA｜HIGH_VOL｜221日｜候選 29\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：2筆 R 1.27 PF N/A 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：0筆 R N/A PF N/A 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
-      "at": "2027-01-02T09:37:26.709066+00:00",
-      "silent": false
-    },
-    "review:ZETA:2027-01-02": {
-      "text": "📋 新股審查 ZETA｜HIGH_VOL｜221日｜候選 39\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：1筆 R 1.81 PF N/A 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：0筆 R N/A PF N/A 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
-      "at": "2027-01-02T09:37:26.709066+00:00",
-      "silent": false
-    },
-    "review:FROG:2027-01-02": {
-      "text": "📋 新股審查 FROG｜HIGH_VOL｜221日｜候選 26\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：0筆 R N/A PF N/A 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：0筆 R N/A PF N/A 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
-      "at": "2027-01-02T09:37:26.709066+00:00",
-      "silent": false
-    },
-    "review:MANH:2027-01-02": {
-      "text": "📋 新股審查 MANH｜STANDARD｜221日｜候選 39\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：1筆 R -1.21 PF 0.00 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：0筆 R N/A PF N/A 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
-      "at": "2027-01-02T09:37:26.709066+00:00",
-      "silent": false
-    },
-    "review:SHOP:2027-01-02": {
-      "text": "📋 新股審查 SHOP｜HIGH_VOL｜221日｜候選 34\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：1筆 R 2.13 PF N/A 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：2筆 R -1.00 PF 0.00 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
-      "at": "2027-01-02T09:37:26.709066+00:00",
-      "silent": false
-    },
-    "review:AMZN:2027-01-02": {
-      "text": "📋 新股審查 AMZN｜STANDARD｜221日｜候選 24\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：2筆 R -1.45 PF 0.00 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：0筆 R N/A PF N/A 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
-      "at": "2027-01-02T09:37:26.709066+00:00",
-      "silent": false
-    },
-    "coverage:10.0-beta.2:2027-01-02:partial:44136fa355": {
-      "text": "📡 v10.0-beta.2｜資料 45/45｜API 644\nTV未核對｜市場指標 可用\nRTH最新K線起點 2026-12-31T20:45:00+00:00\n無行情下載／最新K線錯誤\n尚未接：00662, BTC, ANT, SPCX, AGLT, WOLF",
-      "at": "2027-01-02T09:37:47.647093+00:00",
-      "silent": false
-    },
-    "crypto:ETHXBT:2027-01-02T09:00:00+00:00": {
-      "text": "₿ ETHXBT 現貨監控（Kraken，非永續）｜0.032442\n1H收盤時間 2027-01-02 17:00 台灣\nW:多/BEAR_WEAK D:多/BULL_WEAK 4H:多/BULL_WEAK 1H:空/BEAR_STRONG 15m:空/BEAR_WEAK\nBREAK／半木夏未驗證，不發交易推薦。",
-      "at": "2027-01-02T09:37:47.794173+00:00",
-      "silent": false
-    },
-    "crypto:XBTUSD:2027-01-02T09:00:00+00:00": {
-      "text": "₿ XBTUSD 現貨監控（Kraken，非永續）｜46891.6\n1H收盤時間 2027-01-02 17:00 台灣\nW:空/BEAR_STRONG D:多/BULL_WEAK 4H:空/BEAR_STRONG 1H:空/BEAR_WEAK 15m:空/BEAR_WEAK\nBREAK／半木夏未驗證，不發交易推薦。",
-      "at": "2027-01-02T09:37:47.794173+00:00",
-      "silent": false
-    }
-  },
+  "outbox": {},
   "delivered": {
     "coverage:2027-01-01:close": "2027-01-02T00:04:10.364061+00:00",
     "crypto:ETHXBT:2027-01-02T00:00:00+00:00": "2027-01-02T00:04:11.112588+00:00",
-    "crypto:XBTUSD:2027-01-02T00:00:00+00:00": "2027-01-02T00:04:11.831789+00:00"
+    "crypto:XBTUSD:2027-01-02T00:00:00+00:00": "2027-01-02T00:04:11.831789+00:00",
+    "review:PAYS:2027-01-02": "2027-01-02T09:37:52.252836+00:00",
+    "review:NET:2027-01-02": "2027-01-02T09:37:52.943631+00:00",
+    "review:SAIL:2027-01-02": "2027-01-02T09:37:53.760580+00:00",
+    "review:FFIV:2027-01-02": "2027-01-02T09:37:54.438248+00:00",
+    "review:OKTA:2027-01-02": "2027-01-02T09:37:55.124233+00:00",
+    "review:ZETA:2027-01-02": "2027-01-02T09:37:55.918973+00:00",
+    "review:FROG:2027-01-02": "2027-01-02T09:37:56.596537+00:00",
+    "review:MANH:2027-01-02": "2027-01-02T09:37:57.299871+00:00",
+    "review:SHOP:2027-01-02": "2027-01-02T09:37:57.974851+00:00",
+    "review:AMZN:2027-01-02": "2027-01-02T09:37:58.679307+00:00",
+    "coverage:10.0-beta.2:2027-01-02:partial:44136fa355": "2027-01-02T09:37:59.371947+00:00",
+    "crypto:ETHXBT:2027-01-02T09:00:00+00:00": "2027-01-02T09:38:00.073466+00:00",
+    "crypto:XBTUSD:2027-01-02T09:00:00+00:00": "2027-01-02T09:38:00.754918+00:00"
   },
   "reviews": {
     "PAYS": {
