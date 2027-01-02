@@ -1,19 +1,1990 @@
 {
   "schema": 1,
-  "version": "10.0-beta.1",
+  "version": "10.0-beta.2",
   "cursor": "2026-12-31T20:45:00+00:00",
   "seen": {
     "coverage:2027-01-01:close": "2027-01-02T00:04:01.701904+00:00",
     "crypto:ETHXBT:2027-01-02T00:00:00+00:00": "2027-01-02T00:04:01.817308+00:00",
-    "crypto:XBTUSD:2027-01-02T00:00:00+00:00": "2027-01-02T00:04:01.817308+00:00"
+    "crypto:XBTUSD:2027-01-02T00:00:00+00:00": "2027-01-02T00:04:01.817308+00:00",
+    "review:PAYS:2027-01-02": "2027-01-02T09:37:26.709066+00:00",
+    "review:NET:2027-01-02": "2027-01-02T09:37:26.709066+00:00",
+    "review:SAIL:2027-01-02": "2027-01-02T09:37:26.709066+00:00",
+    "review:FFIV:2027-01-02": "2027-01-02T09:37:26.709066+00:00",
+    "review:OKTA:2027-01-02": "2027-01-02T09:37:26.709066+00:00",
+    "review:ZETA:2027-01-02": "2027-01-02T09:37:26.709066+00:00",
+    "review:FROG:2027-01-02": "2027-01-02T09:37:26.709066+00:00",
+    "review:MANH:2027-01-02": "2027-01-02T09:37:26.709066+00:00",
+    "review:SHOP:2027-01-02": "2027-01-02T09:37:26.709066+00:00",
+    "review:AMZN:2027-01-02": "2027-01-02T09:37:26.709066+00:00",
+    "coverage:10.0-beta.2:2027-01-02:partial:44136fa355": "2027-01-02T09:37:47.647093+00:00",
+    "crypto:ETHXBT:2027-01-02T09:00:00+00:00": "2027-01-02T09:37:47.794173+00:00",
+    "crypto:XBTUSD:2027-01-02T09:00:00+00:00": "2027-01-02T09:37:47.794173+00:00"
   },
-  "outbox": {},
+  "outbox": {
+    "review:PAYS:2027-01-02": {
+      "text": "📋 新股審查 PAYS｜HIGH_VOL｜220日｜候選 29\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：0筆 R N/A PF N/A 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：2筆 R -0.55 PF 0.00 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "silent": false
+    },
+    "review:NET:2027-01-02": {
+      "text": "📋 新股審查 NET｜HIGH_VOL｜221日｜候選 26\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：0筆 R N/A PF N/A 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：0筆 R N/A PF N/A 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "silent": false
+    },
+    "review:SAIL:2027-01-02": {
+      "text": "📋 新股審查 SAIL｜HIGH_VOL｜221日｜候選 22\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：1筆 R -1.00 PF 0.00 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：0筆 R N/A PF N/A 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "silent": false
+    },
+    "review:FFIV:2027-01-02": {
+      "text": "📋 新股審查 FFIV｜HIGH_VOL｜221日｜候選 31\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：0筆 R N/A PF N/A 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：1筆 R -1.74 PF 0.00 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "silent": false
+    },
+    "review:OKTA:2027-01-02": {
+      "text": "📋 新股審查 OKTA｜HIGH_VOL｜221日｜候選 29\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：2筆 R 1.27 PF N/A 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：0筆 R N/A PF N/A 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "silent": false
+    },
+    "review:ZETA:2027-01-02": {
+      "text": "📋 新股審查 ZETA｜HIGH_VOL｜221日｜候選 39\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：1筆 R 1.81 PF N/A 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：0筆 R N/A PF N/A 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "silent": false
+    },
+    "review:FROG:2027-01-02": {
+      "text": "📋 新股審查 FROG｜HIGH_VOL｜221日｜候選 26\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：0筆 R N/A PF N/A 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：0筆 R N/A PF N/A 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "silent": false
+    },
+    "review:MANH:2027-01-02": {
+      "text": "📋 新股審查 MANH｜STANDARD｜221日｜候選 39\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：1筆 R -1.21 PF 0.00 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：0筆 R N/A PF N/A 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "silent": false
+    },
+    "review:SHOP:2027-01-02": {
+      "text": "📋 新股審查 SHOP｜HIGH_VOL｜221日｜候選 34\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：1筆 R 2.13 PF N/A 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：2筆 R -1.00 PF 0.00 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "silent": false
+    },
+    "review:AMZN:2027-01-02": {
+      "text": "📋 新股審查 AMZN｜STANDARD｜221日｜候選 24\n較短歷史，描述性研究；非全新樣本外；風險預算沿用0.15%。\nearlier BASE：2筆 R -1.45 PF 0.00 未結算 0\nearlier MTF：0筆 R N/A PF N/A 未結算 0\nrecent BASE：0筆 R N/A PF N/A 未結算 0\nrecent MTF：0筆 R N/A PF N/A 未結算 0",
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "silent": false
+    },
+    "coverage:10.0-beta.2:2027-01-02:partial:44136fa355": {
+      "text": "📡 v10.0-beta.2｜資料 45/45｜API 644\nTV未核對｜市場指標 可用\nRTH最新K線起點 2026-12-31T20:45:00+00:00\n無行情下載／最新K線錯誤\n尚未接：00662, BTC, ANT, SPCX, AGLT, WOLF",
+      "at": "2027-01-02T09:37:47.647093+00:00",
+      "silent": false
+    },
+    "crypto:ETHXBT:2027-01-02T09:00:00+00:00": {
+      "text": "₿ ETHXBT 現貨監控（Kraken，非永續）｜0.032442\n1H收盤時間 2027-01-02 17:00 台灣\nW:多/BEAR_WEAK D:多/BULL_WEAK 4H:多/BULL_WEAK 1H:空/BEAR_STRONG 15m:空/BEAR_WEAK\nBREAK／半木夏未驗證，不發交易推薦。",
+      "at": "2027-01-02T09:37:47.794173+00:00",
+      "silent": false
+    },
+    "crypto:XBTUSD:2027-01-02T09:00:00+00:00": {
+      "text": "₿ XBTUSD 現貨監控（Kraken，非永續）｜46891.6\n1H收盤時間 2027-01-02 17:00 台灣\nW:空/BEAR_STRONG D:多/BULL_WEAK 4H:空/BEAR_STRONG 1H:空/BEAR_WEAK 15m:空/BEAR_WEAK\nBREAK／半木夏未驗證，不發交易推薦。",
+      "at": "2027-01-02T09:37:47.794173+00:00",
+      "silent": false
+    }
+  },
   "delivered": {
     "coverage:2027-01-01:close": "2027-01-02T00:04:10.364061+00:00",
     "crypto:ETHXBT:2027-01-02T00:00:00+00:00": "2027-01-02T00:04:11.112588+00:00",
     "crypto:XBTUSD:2027-01-02T00:00:00+00:00": "2027-01-02T00:04:11.831789+00:00"
   },
-  "reviews": {},
+  "reviews": {
+    "PAYS": {
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "class": "HIGH_VOL",
+      "atr_pct": 0.060177291211737705,
+      "dollar_volume": 11523788.325000001,
+      "candidates": 29,
+      "status": "OBSERVE_ONLY",
+      "runs": [
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 19,
+            "outside_entry_band": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 20
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 19,
+            "outside_entry_band": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 19,
+            "outside_entry_band": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 20
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 19,
+            "outside_entry_band": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 2,
+          "expectancy_r": -0.5489709976788272,
+          "pf": 0.0,
+          "net_pnl": -7.95941388835854,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 5,
+            "outside_entry_band": 1,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 5,
+            "opening_reversal_or_unknown": 1,
+            "outside_entry_band": 3
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 2,
+          "expectancy_r": -0.5662278871484883,
+          "pf": 0.0,
+          "net_pnl": -8.343304336322944,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 5,
+            "outside_entry_band": 1,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 5,
+            "mtf_warmup": 2,
+            "outside_entry_band": 1,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 5,
+            "opening_reversal_or_unknown": 1,
+            "outside_entry_band": 3
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 5,
+            "mtf_warmup": 2,
+            "outside_entry_band": 1,
+            "opening_reversal_or_unknown": 1
+          }
+        }
+      ],
+      "history_sessions": 220
+    },
+    "NET": {
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "class": "HIGH_VOL",
+      "atr_pct": 0.060766883385656015,
+      "dollar_volume": 1528859928.4099998,
+      "candidates": 26,
+      "status": "OBSERVE_ONLY",
+      "runs": [
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 14,
+            "opening_reversal_or_unknown": 2
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 15,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 15,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 14,
+            "opening_reversal_or_unknown": 2
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 15,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 15,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 10
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 9,
+            "position_size": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 10
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 10
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 9,
+            "mtf_warmup": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 10
+          }
+        }
+      ],
+      "history_sessions": 221
+    },
+    "SAIL": {
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "class": "HIGH_VOL",
+      "atr_pct": 0.05966461274539624,
+      "dollar_volume": 172574750.89,
+      "candidates": 22,
+      "status": "OBSERVE_ONLY",
+      "runs": [
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 1,
+          "expectancy_r": -1.0,
+          "pf": 0.0,
+          "net_pnl": -7.348730409673408,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 14
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 14,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 15
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 14,
+            "mtf_warmup": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 14,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 15
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 7
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 7
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 7
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 7
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 7
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 7
+          }
+        }
+      ],
+      "history_sessions": 221
+    },
+    "FFIV": {
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "class": "HIGH_VOL",
+      "atr_pct": 0.046016306019119116,
+      "dollar_volume": 443532301.94,
+      "candidates": 31,
+      "status": "OBSERVE_ONLY",
+      "runs": [
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 18,
+            "outside_entry_band": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 18,
+            "outside_entry_band": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 18,
+            "outside_entry_band": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 18,
+            "outside_entry_band": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 18,
+            "outside_entry_band": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 18,
+            "outside_entry_band": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 1,
+          "expectancy_r": -1.7399509031981648,
+          "pf": 0.0,
+          "net_pnl": -11.213630000000194,
+          "unresolved": 0,
+          "skipped": {
+            "position_size": 1,
+            "net_rr": 8,
+            "opening_reversal_or_unknown": 2
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "opening_reversal_or_unknown": 2,
+            "net_rr": 9,
+            "outside_entry_band": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 1,
+          "expectancy_r": -1.6173601357620908,
+          "pf": 0.0,
+          "net_pnl": -6.2404450000003635,
+          "unresolved": 0,
+          "skipped": {
+            "position_size": 1,
+            "net_rr": 8,
+            "opening_reversal_or_unknown": 2
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "mtf_warmup": 2,
+            "net_rr": 8,
+            "opening_reversal_or_unknown": 2
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "opening_reversal_or_unknown": 2,
+            "net_rr": 9,
+            "outside_entry_band": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "mtf_warmup": 2,
+            "net_rr": 8,
+            "opening_reversal_or_unknown": 2
+          }
+        }
+      ],
+      "history_sessions": 221
+    },
+    "OKTA": {
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "class": "HIGH_VOL",
+      "atr_pct": 0.06660620828268882,
+      "dollar_volume": 550565065.935,
+      "candidates": 29,
+      "status": "OBSERVE_ONLY",
+      "runs": [
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 2,
+          "expectancy_r": 1.2708281857916095,
+          "pf": null,
+          "net_pnl": 18.352279949999684,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 20
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 21,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 22
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 20,
+            "mtf_warmup": 2
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 21,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 22
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 7
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 6,
+            "outside_entry_band": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 7
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 7
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 6,
+            "outside_entry_band": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 7
+          }
+        }
+      ],
+      "history_sessions": 221
+    },
+    "ZETA": {
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "class": "HIGH_VOL",
+      "atr_pct": 0.057111311461983214,
+      "dollar_volume": 98226186.7825,
+      "candidates": 39,
+      "status": "OBSERVE_ONLY",
+      "runs": [
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 1,
+          "expectancy_r": 1.8095485235336164,
+          "pf": null,
+          "net_pnl": 12.614819999999781,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 26
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 25,
+            "outside_entry_band": 1,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 27
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 26,
+            "mtf_warmup": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 25,
+            "outside_entry_band": 1,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 27
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 11,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 9,
+            "opening_reversal_or_unknown": 1,
+            "outside_entry_band": 2
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 11,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 11,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 9,
+            "opening_reversal_or_unknown": 1,
+            "outside_entry_band": 2
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 11,
+            "opening_reversal_or_unknown": 1
+          }
+        }
+      ],
+      "history_sessions": 221
+    },
+    "FROG": {
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "class": "HIGH_VOL",
+      "atr_pct": 0.06526418475583486,
+      "dollar_volume": 202354825.41,
+      "candidates": 26,
+      "status": "OBSERVE_ONLY",
+      "runs": [
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 16
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 16
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 16
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 16
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 16
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 16
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 8,
+            "outside_entry_band": 1,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 8,
+            "opening_reversal_or_unknown": 2
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 8,
+            "outside_entry_band": 1,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 8,
+            "outside_entry_band": 1,
+            "opening_reversal_or_unknown": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 8,
+            "opening_reversal_or_unknown": 2
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 8,
+            "outside_entry_band": 1,
+            "opening_reversal_or_unknown": 1
+          }
+        }
+      ],
+      "history_sessions": 221
+    },
+    "MANH": {
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "class": "STANDARD",
+      "atr_pct": 0.031906243860146496,
+      "dollar_volume": 79930715.99625,
+      "candidates": 39,
+      "status": "OBSERVE_ONLY",
+      "runs": [
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 1,
+          "expectancy_r": -1.2084845797101735,
+          "pf": 0.0,
+          "net_pnl": -8.674979999999778,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 22,
+            "opening_reversal_or_unknown": 3
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 21,
+            "outside_entry_band": 2,
+            "opening_reversal_or_unknown": 3
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 23,
+            "opening_reversal_or_unknown": 2,
+            "position_size": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 22,
+            "opening_reversal_or_unknown": 3,
+            "mtf_warmup": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 21,
+            "outside_entry_band": 2,
+            "opening_reversal_or_unknown": 3
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 23,
+            "opening_reversal_or_unknown": 2,
+            "mtf_warmup": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 13
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 13
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 13
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 13
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 13
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 13
+          }
+        }
+      ],
+      "history_sessions": 221
+    },
+    "SHOP": {
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "class": "HIGH_VOL",
+      "atr_pct": 0.05117521372262712,
+      "dollar_volume": 1223661651.2,
+      "candidates": 34,
+      "status": "OBSERVE_ONLY",
+      "runs": [
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 1,
+          "expectancy_r": 2.132730960757986,
+          "pf": null,
+          "net_pnl": 15.303839999999582,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 20
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 1,
+          "expectancy_r": 1.71784822332354,
+          "pf": null,
+          "net_pnl": 11.914275750000343,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 20
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 1,
+          "expectancy_r": 1.8993560565336143,
+          "pf": null,
+          "net_pnl": 9.807679999999891,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 20
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 20,
+            "mtf_warmup": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 20,
+            "mtf_warmup": 1
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 20,
+            "mtf_warmup": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 2,
+          "expectancy_r": -1.0,
+          "pf": 0.0,
+          "net_pnl": -11.188602196865759,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 11
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "outside_entry_band": 2,
+            "opening_reversal_or_unknown": 1,
+            "net_rr": 10
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 1,
+          "expectancy_r": -1.0,
+          "pf": 0.0,
+          "net_pnl": -5.798625839138367,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 12
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "mtf_warmup": 2,
+            "net_rr": 11
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "outside_entry_band": 2,
+            "opening_reversal_or_unknown": 1,
+            "net_rr": 10
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 12,
+            "mtf_warmup": 1
+          }
+        }
+      ],
+      "history_sessions": 221
+    },
+    "AMZN": {
+      "at": "2027-01-02T09:37:26.709066+00:00",
+      "class": "STANDARD",
+      "atr_pct": 0.03327173996709039,
+      "dollar_volume": 6159224638.01,
+      "candidates": 24,
+      "status": "OBSERVE_ONLY",
+      "runs": [
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 2,
+          "expectancy_r": -1.4460679376705499,
+          "pf": 0.0,
+          "net_pnl": -16.931555245922937,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 16
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 16,
+            "outside_entry_band": 2
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 1,
+          "expectancy_r": -1.0,
+          "pf": 0.0,
+          "net_pnl": -5.119267446777485,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 17
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "mtf_warmup": 2,
+            "net_rr": 16
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 16,
+            "outside_entry_band": 2
+          }
+        },
+        {
+          "window": "earlier",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 17,
+            "mtf_warmup": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 6
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 5,
+            "outside_entry_band": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "BASE",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 6
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 6
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 60,
+          "bps": 5,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 5,
+            "outside_entry_band": 1
+          }
+        },
+        {
+          "window": "recent",
+          "gate": "MTF",
+          "delay": 15,
+          "bps": 15,
+          "n": 0,
+          "expectancy_r": null,
+          "pf": null,
+          "net_pnl": 0.0,
+          "unresolved": 0,
+          "skipped": {
+            "net_rr": 6
+          }
+        }
+      ],
+      "history_sessions": 221
+    }
+  },
   "portfolios": {
     "VWAP_BASE": {
       "balance": 5000.0,
@@ -45,64 +2016,41 @@
   },
   "crypto": {
     "ETHXBT": {
-      "price": 0.032692,
-      "at": "2027-01-02T00:00:00+00:00",
+      "price": 0.032442,
+      "at": "2027-01-02T09:00:00+00:00",
       "ctx": {
         "W": "多/BEAR_WEAK",
         "D": "多/BULL_WEAK",
-        "4H": "多/BULL_STRONG",
-        "1H": "空/BULL_WEAK",
-        "15m": "空/BEAR_STRONG"
+        "4H": "多/BULL_WEAK",
+        "1H": "空/BEAR_STRONG",
+        "15m": "空/BEAR_WEAK"
       }
     },
     "XBTUSD": {
-      "price": 47321.1,
-      "at": "2027-01-02T00:00:00+00:00",
+      "price": 46891.6,
+      "at": "2027-01-02T09:00:00+00:00",
       "ctx": {
         "W": "空/BEAR_STRONG",
         "D": "多/BULL_WEAK",
-        "4H": "空/BULL_WEAK",
-        "1H": "空/BEAR_STRONG",
-        "15m": "空/BEAR_STRONG"
+        "4H": "空/BEAR_STRONG",
+        "1H": "空/BEAR_WEAK",
+        "15m": "空/BEAR_WEAK"
       }
     }
   },
   "last_run": {
-    "at": "2027-01-02T00:12:01.855622+00:00",
-    "cutoff": "2027-01-01T23:45:00+00:00",
-    "eligible": 21,
-    "errors": {
-      "NVDA": "page limit",
-      "AVGO": "page limit",
-      "GOOGL": "page limit",
-      "ANET": "page limit",
-      "ASML": "page limit",
-      "TSM": "page limit",
-      "TXN": "page limit",
-      "ETN": "page limit",
-      "ARM": "page limit",
-      "TSLA": "page limit",
-      "PLTR": "page limit",
-      "CRDO": "page limit",
-      "ALAB": "page limit",
-      "TER": "page limit",
-      "ASX": "page limit",
-      "CRL": "page limit",
-      "INTC": "page limit",
-      "AEHR": "page limit",
-      "CRCL": "page limit",
-      "BTI": "page limit",
-      "QQQ": "page limit",
-      "SPY": "page limit",
-      "SOXX": "page limit",
-      "SOXS": "page limit"
-    },
+    "version": "10.0-beta.2",
+    "at": "2027-01-02T09:37:47.647093+00:00",
+    "cutoff": "2027-01-02T09:00:00+00:00",
+    "eligible": 45,
+    "errors": {},
+    "index_ready": true,
     "requests": {
-      "alpaca": 550
+      "alpaca": 644
     }
   },
   "last_attempt": {
-    "at": "2027-01-02T00:04:32.049357+00:00",
-    "status": "DEGRADED"
+    "at": "2027-01-02T09:29:35.351253+00:00",
+    "status": "OK"
   }
 }

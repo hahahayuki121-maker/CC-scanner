@@ -46,7 +46,7 @@
   "extras": {
     "PAYS": {
       "added_at": "2027-01-01T14:36:40+00:00",
-      "status": "OBSERVE_ONLY",
+      "status": "OBSERVE_ONLY_REVIEWED",
       "source": "imported_v05_report_not_article_date",
       "identity": {
         "id": "7259f191-12b0-4ad1-840e-272a722f5512",
@@ -59,7 +59,7 @@
     },
     "NET": {
       "added_at": "2027-01-01T14:36:40+00:00",
-      "status": "OBSERVE_ONLY",
+      "status": "OBSERVE_ONLY_REVIEWED",
       "source": "imported_v05_report_not_article_date",
       "identity": {
         "id": "230eb69c-58ed-4fcf-a5e8-540db323d34c",
@@ -72,7 +72,7 @@
     },
     "SAIL": {
       "added_at": "2027-01-01T14:36:40+00:00",
-      "status": "OBSERVE_ONLY",
+      "status": "OBSERVE_ONLY_REVIEWED",
       "source": "imported_v05_report_not_article_date",
       "identity": {
         "id": "fefd264d-cec5-4121-9b86-73e75fbe4f38",
@@ -85,7 +85,7 @@
     },
     "FFIV": {
       "added_at": "2027-01-01T14:36:40+00:00",
-      "status": "OBSERVE_ONLY",
+      "status": "OBSERVE_ONLY_REVIEWED",
       "source": "imported_v05_report_not_article_date",
       "identity": {
         "id": "09192535-21d6-42cf-903d-4abd88f91cad",
@@ -98,7 +98,7 @@
     },
     "OKTA": {
       "added_at": "2027-01-01T14:36:40+00:00",
-      "status": "OBSERVE_ONLY",
+      "status": "OBSERVE_ONLY_REVIEWED",
       "source": "imported_v05_report_not_article_date",
       "identity": {
         "id": "e20a4d5c-1e69-4bf2-9849-ca749343a03e",
@@ -111,7 +111,7 @@
     },
     "ZETA": {
       "added_at": "2027-01-01T14:36:40+00:00",
-      "status": "OBSERVE_ONLY",
+      "status": "OBSERVE_ONLY_REVIEWED",
       "source": "imported_v05_report_not_article_date",
       "identity": {
         "id": "fe4f3a29-a7f9-4904-a1f8-14b6917bbe02",
@@ -124,7 +124,7 @@
     },
     "FROG": {
       "added_at": "2027-01-01T14:36:40+00:00",
-      "status": "OBSERVE_ONLY",
+      "status": "OBSERVE_ONLY_REVIEWED",
       "source": "imported_v05_report_not_article_date",
       "identity": {
         "id": "973a86ed-a446-4110-851c-12dc2aeb161b",
@@ -137,7 +137,7 @@
     },
     "MANH": {
       "added_at": "2027-01-01T14:36:40+00:00",
-      "status": "OBSERVE_ONLY",
+      "status": "OBSERVE_ONLY_REVIEWED",
       "source": "imported_v05_report_not_article_date",
       "identity": {
         "id": "6007d5bb-953b-4910-89c1-aa87ae9e75c9",
@@ -150,7 +150,7 @@
     },
     "SHOP": {
       "added_at": "2027-01-01T14:36:40+00:00",
-      "status": "OBSERVE_ONLY",
+      "status": "OBSERVE_ONLY_REVIEWED",
       "source": "imported_v05_report_not_article_date",
       "identity": {
         "id": "78856c3d-67c8-43bc-8cd4-e95b686cf741",
@@ -163,7 +163,7 @@
     },
     "AMZN": {
       "added_at": "2027-01-01T14:36:40+00:00",
-      "status": "OBSERVE_ONLY",
+      "status": "OBSERVE_ONLY_REVIEWED",
       "source": "imported_v05_report_not_article_date",
       "identity": {
         "id": "f801f835-bfe6-4a9d-a6b1-ccbb84bfd75f",
